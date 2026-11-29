@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Calendrier de l'Avent du Droit Social : une question de droit du travail et une citation mystère par jour, avec classement commun.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<title>Avent du Droit Social</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout : bandeau marine « robe d'avocat », grille de 24 portes sur parchemin, fenêtres modales encadrées d'or.
+   Look unique assumé (parchemin clair + marine), identique quel que soit le thème de l'hôte. */
+:root {
+  color-scheme: light;
+  --navy: #0f172a;      /* robe, bandeau, portes */
+  --navy-2: #1c2740;
+  --gold: #d4af37;      /* dorure, numéros, accents */
+  --gold-ink: #8a6d16;  /* or lisible sur fond clair */
+  --bordeaux: #7f1d1d;  /* sceau, erreurs, portes alternées */
+  --parch: #f8fafc;     /* fond parchemin */
+  --vellum: #eef1f6;    /* surfaces secondaires */
+  --ink: #111827;
+  --muted: #55607a;
+  --line: #d9dee8;
+  --ok: #14532d;
+  --ok-bg: #e7f3ea;
+  --ko-bg: #f8e9e9;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+body { background: var(--parch); color: var(--ink); font-family: var(--font-body); font-size: 16px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--navy); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.font-display { font-family: var(--font-display); }
+.font-mono { font-family: var(--font-mono); }
+h1, h2, h3 { text-wrap: balance; }
+.tnum { font-variant-numeric: tabular-nums; }
+.eyebrow { letter-spacing: .14em; text-transform: uppercase; font-size: .72rem; font-weight: 600; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Bandeau marine avec fin liseré doré */
+.robe { background: radial-gradient(120% 140% at 85% -20%, #24324f 0%, var(--navy) 55%); color: #e8ecf4; border-bottom: 3px double var(--gold); }
+.robe .muted { color: #aab4c8; }
+.btn-ghost { border: 1px solid rgba(212,175,55,.45); color: #f1e3b3; border-radius: 999px; padding: .38rem .8rem; font-size: .85rem; font-weight: 600; transition: background .2s, border-color .2s; white-space: nowrap; }
+.btn-ghost:hover { background: rgba(212,175,55,.12); border-color: var(--gold); }
+.btn-ghost[aria-pressed="true"] { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+.btn-gold { background: linear-gradient(180deg, #e3c252, var(--gold) 55%, #b8952a); color: var(--navy); font-weight: 700; border-radius: 10px; padding: .65rem 1.1rem; box-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 2px 6px rgba(15,23,42,.18); transition: transform .12s, filter .2s; }
+.btn-gold:hover { filter: brightness(1.05); }
+.btn-gold:active { transform: translateY(1px); }
+.btn-gold:disabled { filter: grayscale(.7) opacity(.55); cursor: not-allowed; }
+.btn-line { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 10px; padding: .55rem .95rem; font-weight: 600; transition: border-color .2s, background .2s; }
+.btn-line:hover { border-color: var(--gold-ink); background: #fffdf6; }
+.btn-danger { border: 1px solid var(--bordeaux); color: var(--bordeaux); background: #fff; border-radius: 10px; padding: .55rem .95rem; font-weight: 600; }
+.btn-danger.solid { background: var(--bordeaux); color: #fff; }
+
+/* Portes du calendrier */
+.grid-doors { display: grid; gap: 14px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 900px) { .grid-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .grid-doors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+.door { position: relative; aspect-ratio: 3 / 4; max-width: 100%; perspective: 900px; border-radius: 8px; cursor: pointer; }
+.door-recess { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; background: #1a1410; box-shadow: inset 0 0 0 2px #6b5520, inset 0 6px 14px rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
+.door-recess canvas, .door-recess img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.door-leaf { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: left center; transition: transform .75s cubic-bezier(.3,.75,.2,1); }
+.door.is-open .door-leaf { transform: rotateY(-112deg); }
+.door.is-done .door-leaf { opacity: 0; pointer-events: none; transition: transform .75s cubic-bezier(.3,.75,.2,1), opacity .35s ease .55s; }
+.door:not(.is-open):not(.is-locked):hover .door-leaf { transform: rotateY(-14deg); }
+.face { position: absolute; inset: 0; border-radius: 8px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face-front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--gold); border: 1px solid rgba(212,175,55,.55); box-shadow: inset 0 0 0 5px rgba(0,0,0,.12), inset 0 0 0 6px rgba(212,175,55,.35), 0 3px 8px rgba(15,23,42,.25); overflow: hidden; }
+.face-front.v0 { background: linear-gradient(160deg, #1d2a47, var(--navy) 70%); }
+.face-front.v1 { background: linear-gradient(160deg, #9a2a2a, var(--bordeaux) 70%); }
+.face-front.v2 { background: linear-gradient(160deg, #1f3b34, #10241f 70%); }
+.face-front::after { content: ""; position: absolute; right: 9%; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px rgba(0,0,0,.25); }
+.face-inner { transform: rotateY(180deg); background: linear-gradient(90deg, #3b2c19, #5a4326); box-shadow: inset 0 0 0 4px rgba(0,0,0,.25); }
+.door-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.9rem, 4.6vw, 2.9rem); line-height: 1; text-shadow: 0 1px 0 rgba(0,0,0,.4); }
+.door-sub { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: #e9dcae; opacity: .85; text-align: center; padding: 0 4px; }
+.door.is-locked .face-front { filter: saturate(.55) brightness(.82); }
+.door.is-today .face-front { box-shadow: inset 0 0 0 5px rgba(0,0,0,.12), inset 0 0 0 6px var(--gold), 0 0 0 3px rgba(212,175,55,.55), 0 6px 18px rgba(212,175,55,.35); }
+.door.shake .door-leaf { animation: shake .4s; }
+@keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+.badge-pts { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); background: rgba(15,23,42,.86); color: var(--gold); border: 1px solid rgba(212,175,55,.6); font-weight: 700; font-size: .72rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.ribbon { position: absolute; top: 0; bottom: 0; left: 50%; width: 10%; transform: translateX(-50%); background: linear-gradient(90deg, rgba(212,175,55,.0), rgba(212,175,55,.22), rgba(212,175,55,.0)); pointer-events: none; }
+
+/* Fenêtres modales */
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.62); backdrop-filter: blur(3px); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 24px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(12px, env(safe-area-inset-left, 0px)); animation: fade .25s; }
+.sheet { width: 100%; max-width: 760px; background: var(--parch); border-radius: 14px; border: 1px solid rgba(212,175,55,.6); box-shadow: 0 0 0 6px rgba(15,23,42,.35), 0 24px 60px rgba(0,0,0,.35); overflow: hidden; animation: rise .35s cubic-bezier(.2,.8,.2,1); }
+.sheet.wide { max-width: 980px; }
+.sheet-head { background: var(--navy); color: #eef2f8; border-bottom: 2px solid var(--gold); }
+@keyframes fade { from { opacity: 0 } }
+@keyframes rise { from { transform: translateY(16px) scale(.98); opacity: .4 } }
+.opt { display: flex; gap: .8rem; align-items: flex-start; width: 100%; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: .8rem .95rem; transition: border-color .15s, background .15s; }
+.opt:hover:not(:disabled) { border-color: var(--gold-ink); }
+.opt.sel { border-color: var(--navy); background: #f2f5fb; box-shadow: 0 0 0 1px var(--navy) inset; }
+.opt.good { border-color: var(--ok); background: var(--ok-bg); }
+.opt.bad { border-color: var(--bordeaux); background: var(--ko-bg); }
+.opt:disabled { cursor: default; }
+.opt .letter { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; background: var(--navy); color: var(--gold); }
+.opt.good .letter { background: var(--ok); color: #fff; }
+.opt.bad .letter { background: var(--bordeaux); color: #fff; }
+.verdict { border-radius: 12px; padding: .9rem 1rem; border: 1px solid; }
+.verdict.good { background: var(--ok-bg); border-color: #9ccaa9; }
+.verdict.bad { background: var(--ko-bg); border-color: #dfa9a9; }
+.article { font-family: var(--font-mono); font-size: .78rem; background: var(--navy); color: var(--gold); padding: 2px 8px; border-radius: 6px; display: inline-block; }
+
+.cartel { background: #fbf7ea; border: 1px solid #d9c78f; border-radius: 4px; box-shadow: 0 1px 0 #fff inset; }
+/* Citation mystère : carton gravé, filet doré */
+.quote-card { position: relative; background: var(--navy); color: #f3ead0; border-radius: 6px; padding: clamp(1.6rem, 5vw, 2.8rem) clamp(1.2rem, 5vw, 3rem); box-shadow: inset 0 0 0 1px rgba(212,175,55,.55), inset 0 0 0 7px var(--navy), inset 0 0 0 8px rgba(212,175,55,.35), 0 10px 28px rgba(15,23,42,.3); overflow: hidden; }
+.quote-card::before { content: "«"; position: absolute; left: .6rem; top: -1.6rem; font-family: var(--font-display); font-size: 9rem; line-height: 1; color: rgba(212,175,55,.16); pointer-events: none; }
+.quote-text { position: relative; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.45rem, 3.6vw, 2.15rem); line-height: 1.25; text-wrap: balance; text-align: center; }
+.quote-sign { margin-top: 1.1rem; text-align: center; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.recess-quote { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px 28px; background: linear-gradient(160deg, #1d2a47, var(--navy)); color: #f3ead0; text-align: center; }
+.recess-quote b { font-family: var(--font-display); font-size: 2.4rem; line-height: .6; color: var(--gold); }
+.recess-quote em { font-family: var(--font-display); font-style: italic; font-size: clamp(.78rem, 1.6vw, .95rem); line-height: 1.2; color: #d9dfea; }
+.recess-quote span { font-family: var(--font-display); font-weight: 600; font-size: clamp(.8rem, 1.8vw, 1rem); line-height: 1.1; color: var(--gold); }
+
+/* Formulaires de l'éditeur */
+.field label { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); margin-bottom: .3rem; text-transform: uppercase; }
+.field input[type=text], .field input[type=password], .field textarea, .field select { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: .55rem .7rem; font: inherit; color: var(--ink); }
+.field textarea { min-height: 5.2rem; resize: vertical; }
+.field input:focus, .field textarea:focus { outline: 2px solid var(--gold); outline-offset: 0; border-color: var(--gold-ink); }
+.daychip { border: 1px solid var(--line); background: #fff; border-radius: 8px; font-weight: 700; padding: .35rem 0; font-variant-numeric: tabular-nums; }
+.daychip[aria-pressed="true"] { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+.lb-row { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: .75rem; align-items: center; padding: .7rem .9rem; border-bottom: 1px solid var(--line); }
+.lb-row.me { background: #fff8e1; box-shadow: inset 3px 0 0 var(--gold); }
+.tag { font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateX(-50%); z-index: 80; background: var(--navy); color: #f5ecd0; border: 1px solid var(--gold); padding: .65rem 1rem; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.3); max-width: calc(100vw - 32px); animation: rise .25s; }
+.snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.snow i { position: absolute; top: -10px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.75); animation: fall linear infinite; }
+@keyframes fall { to { transform: translateY(240px) translateX(20px); opacity: 0 } }
+.bar { height: 8px; background: rgba(255,255,255,.12); border-radius: 99px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: linear-gradient(90deg, #b8952a, var(--gold), #f0d978); border-radius: 99px; transition: width .6s; }
+.clip-x { overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .snow { display: none; }
+}
+</style>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = {
+    corePlugins: { preflight: true },
+    theme: { extend: {
+      colors: { navy: '#0f172a', gold: '#d4af37', goldink: '#8a6d16', bordeaux: '#7f1d1d', parch: '#f8fafc', vellum: '#eef1f6', muted: '#55607a', line: '#d9dee8' },
+    } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>html,body{margin:0}body{font-size:16px}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Activez JavaScript pour utiliser le calendrier.</noscript>
+<script type="text/babel" data-presets="react">
+
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+/* ============================================================
+   1. CONTENU PAR DÉFAUT : 24 questions de droit social + 24 citations
+   ============================================================ */
+const DEFAULT_DAYS = [
+  { theme: "Carte professionnelle CNAPS", question: "Le CNAPS refuse de renouveler la carte professionnelle d'un agent de sécurité, qui forme un recours. L'employeur peut-il rompre le contrat sans attendre l'issue de ce recours ?", options: ["Non, il doit attendre la décision sur le recours administratif", "Oui : sans carte valide au jour de la rupture, le contrat est rompu de plein droit", "Seulement après une mise à pied conservatoire de 3 mois"], answer: 1,
+    explanation: "L'exercice d'une activité privée de sécurité suppose une carte professionnelle délivrée par le CNAPS. Sans carte valide ni récépissé de renouvellement, l'agent est dans l'impossibilité légale de travailler. Le licenciement est justifié, même si le salarié obtient ensuite une nouvelle carte grâce à son recours. La solution vaut aussi pour les formateurs APS sans carte.", article: "Cass. soc., 7 janv. 2026, n° 24-15.367 ; CSI, art. L612-20 · Newsletter février 2026",
+    quote: {"text": "Une hirondelle ne fait pas le printemps.", "author": "Aristote", "source": "Éthique à Nicomaque, livre I, chap. 6", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Socrate", "Aristote", "Spinoza"], "bonusAnswer": 1} },
+  { theme: "Durée des arrêts maladie", question: "Depuis le 1er septembre 2026, quelle durée maximale un médecin peut-il en principe prescrire pour un premier arrêt de travail pour maladie ?", options: ["31 jours", "15 jours", "62 jours"], answer: 0,
+    explanation: "En application de la LFSS 2026, un premier arrêt ne peut en principe dépasser 31 jours, et une prolongation 62 jours. Ces plafonds visent les médecins, les chirurgiens-dentistes et les sages-femmes. Le salarié peut rester arrêté plus longtemps grâce à une nouvelle prescription ou prolongation.", article: "Décret n° 2026-498 du 12 juin 2026 ; CSS, art. R162-1-7-1 · Newsletters février 2026 et juin 2026",
+    quote: {"text": "Les cons, ça ose tout. C'est même à ça qu'on les reconnaît.", "author": "Michel Audiard", "source": "Les Tontons flingueurs (1963), réplique de Fernand Naudin (Lino Ventura)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Coluche", "Albert Camus", "Michel Audiard"], "bonusAnswer": 2} },
+  { theme: "Humour et faute grave", question: "Un directeur commercial apprécié de ses équipes tient de façon répétée des propos sexistes, racistes et homophobes « pour rire ». Que décide la Cour de cassation ?", options: ["Le ton humoristique exclut toute faute", "Faute simple : son ancienneté ( 7 ans) et le soutien de ses collègues atténuent la gravité des faits", "Faute grave : il manque à son obligation de prendre soin de la santé de ses collègues"], answer: 2,
+    explanation: "Visa de L 4122-1 « Tout salarié doit prendre soin de sa santé et sa sécurité, ainsi que celle de ses collègues (…) ». Même humoristiques, des propos dégradants et répétés qui ont heurté certains salariés portent atteinte à leur santé psychique. Ils rendent impossible le maintien du directeur dans l'entreprise.", article: "Cass. soc., 5 nov. 2025, n° 24-11.048 ; C. trav., art. L4122-1 · Newsletter janvier 2026",
+    quote: {"text": "Ne pas railler, ne pas déplorer, ne pas détester, mais comprendre.", "author": "Spinoza", "source": "Traité politique, chap. I, § 4 (1677)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Spinoza", "Aristote", "Jean Racine"], "bonusAnswer": 0} },
+  { theme: "Préjudice automatique", question: "L'employeur n'applique pas les préconisations individuelles d'aménagement de poste émises par le médecin du travail. Le salarié doit-il prouver un préjudice pour être indemnisé ?", options: ["Oui, il doit toujours prouver le préjudice subi", "Non : le seul non-respect des préconisations ouvre droit à réparation", "Seulement si le médecin du travail constate une aggravation de son état"], answer: 1,
+    explanation: "Revirement de septembre 2026 : le non-respect des préconisations individuelles du médecin du travail « engendre inévitablement » une atteinte à la santé du salarié et ouvre droit à réparation sans preuve d'un préjudice. Depuis 2016, la réparation automatique restait limitée à quelques cas, comme le dépassement de la durée maximale hebdomadaire ou le fait de faire travailler un salarié en arrêt maladie. À l'inverse, la CJUE admet d'exiger la preuve d'un préjudice pour un simple défaut de suivi médical.", article: "Cass. soc., 9 sept. 2026, n° 25-11.901 ; Cass. soc., 16 sept. 2026, n° 25-12.793 ; C. trav., art. L4624-6",
+    quote: {"text": "Dites-moi de quoi vous avez besoin, je vous dirai comment vous en passer.", "author": "Coluche", "source": "Attribuée à Coluche, issue de ses spectacles", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Michel Audiard", "Coluche", "Socrate"], "bonusAnswer": 1} },
+  { theme: "Télétravail et domicile", question: "Le médecin du travail préconise du télétravail. La salariée refuse que l'employeur visite son domicile. L'employeur peut-il refuser le télétravail pour ce motif ?", options: ["Oui, l'employeur doit d'abord vérifier la conformité du domicile", "Non : sauf à les contester, l'employeur doit respecter les préconisations du médecin du travail", "Oui, si l'accord de télétravail le prévoit"], answer: 1,
+    explanation: "La Cour de cassation casse l'arrêt de la cour d'appel. Elle rappelle que la salariée peut refuser l'accès à son domicile au nom du respect de sa vie privée. Ce refus ne justifie pas l'abandon du télétravail préconisé par le médecin du travail. En l'absence de contestation de cet avis devant le conseil de prud'hommes dans le délai légal (15 j), l'employeur doit en tenir compte. À défaut, il manque à son obligation de sécurité", article: "Cass. soc., 13 nov. 2025, n° 24-14.322 ; C. trav., art. L4624-3 et L4624-7 · Newsletter janvier 2026",
+    quote: {"text": "Ah ! je l’ai trop aimé pour ne le point haïr !", "author": "Jean Racine", "source": "Andromaque (1667), acte II, scène 1", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Albert Camus", "Coluche", "Jean Racine"], "bonusAnswer": 2} },
+  { theme: "CDD de remplacement", question: "Un salarié en CDD sans terme précis remplace un collègue absent, qui est licencié. L'employeur n'en informe pas le remplaçant, alors en arrêt pour accident du travail. Quelle conséquence ?", options: ["Le CDD prend fin automatiquement, sans autre formalité", "Le CDD est suspendu jusqu'au retour du remplaçant", "Le CDD devient un CDI"], answer: 2,
+    explanation: "L'employeur doit prouver l'événement qui met fin au CDD et sa date, et en informer le remplaçant, même en arrêt de travail. Sans notification ni documents de fin de contrat, la relation s'est poursuivie après le terme : le CDD devient un CDI.", article: "Cass. soc., 13 nov. 2025, n° 24-14.259 ; C. trav., art. L1243-11 · Newsletter janvier 2026",
+    quote: {"text": "Mal nommer les choses, c'est ajouter au malheur du monde.", "author": "Albert Camus", "source": "« Sur une philosophie de l'expression », revue Poésie 44 (1944)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Albert Camus", "Spinoza", "Socrate"], "bonusAnswer": 0} },
+  { theme: "Dérogation aux plafonds", question: "Un médecin estime que son patient a besoin de 45 jours d'arrêt dès la première prescription. Que peut-il faire ?", options: ["Rien : le plafond de 31 jours est absolu", "Prescrire 45 jours en motivant la nécessité médicale sur la prescription", "Demander l'accord écrit de l'employeur"], answer: 1,
+    explanation: "Le prescripteur peut dépasser les plafonds de 31 et 62 jours si la situation médicale du patient le justifie. Il doit motiver ce choix sur la prescription, au regard des recommandations de la Haute Autorité de santé le cas échéant. À partir de trois mois de renouvellement, il peut solliciter l'avis du contrôle médical de l'assurance maladie.", article: "LFSS 2026 ; décrets n° 2026-498 et 2026-499 du 12 juin 2026 · Newsletters février 2026 et juin 2026",
+    quote: {"text": "Une vie sans examen ne vaut pas la peine d'être vécue.", "author": "Socrate", "source": "Platon, Apologie de Socrate, 38a", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Socrate", "Albert Camus"], "bonusAnswer": 1} },
+  { theme: "Visite de reprise", question: "Depuis le décret du 12 juin 2026, dans quel cas l'employeur n'a-t-il plus à organiser la visite de reprise ?", options: ["Une visite de pré-reprise a eu lieu dans les 30 jours avant la reprise et n'a conclu à aucun aménagement nécessaire", "L'arrêt de travail a duré moins de 60 jours", "Le salarié a signé une renonciation écrite"], answer: 0,
+    explanation: "La visite de reprise n'est plus obligatoire si la pré-reprise a eu lieu dans les 30 jours précédant la reprise effective et si le médecin du travail n'a jugé nécessaire aucune mesure d'aménagement du poste ou du temps de travail. Le médecin, l'employeur et le salarié peuvent toujours demander cette visite.", article: "Décret n° 2026-503 du 12 juin 2026 ; C. trav., art. R4624-31 · Newsletter juin 2026",
+    quote: {"text": "Je suis fasciné par l'air. Si on enlevait l'air du ciel, tous les oiseaux tomberaient par terre… et les avions aussi.", "author": "JCVD", "source": "Attribuée à Jean-Claude Van Damme", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Socrate", "Aristote", "JCVD"], "bonusAnswer": 2} },
+  { theme: "Inaptitude et reclassement", question: "Un salarié inapte refuse le poste de reclassement proposé, qu'il juge incompatible avec les préconisations médicales. Le poste n'avait pas été validé par le médecin du travail. Que doit faire l'employeur ?", options: ["Licencier : une seule proposition de poste suffit", "Proposer une rupture conventionnelle", "Solliciter à nouveau l'avis du médecin du travail"], answer: 2,
+    explanation: "La présomption de reclassement ne joue que si le poste est approprié aux capacités du salarié. En cas de contestation, l'employeur doit redemander l'avis du médecin du travail sur un descriptif précis des tâches, sauf si ce médecin avait déjà validé le poste. À défaut, le licenciement est sans cause réelle et sérieuse.", article: "Cass. soc., 22 oct. 2025, n° 24-14.641 ; C. trav., art. L1226-2-1 · Newsletter janvier 2026",
+    quote: {"text": "Un intellectuel assis va moins loin qu'un con qui marche.", "author": "Michel Audiard", "source": "Un taxi pour Tobrouk (1961)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Michel Audiard", "Coluche", "Jean Racine"], "bonusAnswer": 0} },
+  { theme: "Liberté d'expression", question: "Une assistante écrit au seul dirigeant qu'elle refuse de cautionner ses « méthodes de business frauduleuses ». Licenciée pour faute grave, que juge la Cour de cassation ?", options: ["Le licenciement est nul : ses propos relèvent de sa liberté d'expression", "Faute grave pour dénigrement de l'employeur", "Cause réelle et sérieuse, mais pas faute grave"], answer: 0,
+    explanation: "La Cour met en balance liberté d'expression et intérêts de l'employeur selon le contexte, la teneur des propos, leur impact et leurs conséquences. Ici, le courriel n'était ni injurieux ni menaçant, n'était adressé qu'au dirigeant et visait seulement à ne pas devenir complice d'une fraude.", article: "Cass. soc., 28 janv. 2026, n° 24-21.881 · Newsletter février 2026",
+    quote: {"text": "Toutes les choses remarquables sont aussi difficiles que rares.", "author": "Spinoza", "source": "Éthique, partie V, proposition 42, scolie (1677)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Spinoza", "Albert Camus"], "bonusAnswer": 1} },
+  { theme: "CDD transmis en retard", question: "Un CDD transmis au salarié après le délai de 2 jours ouvrables est ensuite requalifié en CDI. Le salarié peut-il cumuler l'indemnité pour transmission tardive et l'indemnité de requalification ?", options: ["Non, l'indemnité de requalification couvre tous les manquements", "Oui, car les deux indemnités ne réparent pas le même préjudice", "Non, la transmission tardive entraîne à elle seule la requalification, sans autre indemnité"], answer: 1,
+    explanation: "Le CDD doit être transmis au salarié dans les 2 jours ouvrables suivant l'embauche. À défaut, le salarié a droit à une indemnité plafonnée à un mois de salaire, mais ce seul retard n'entraîne pas la requalification en CDI. L'indemnité de requalification, elle, est d'au moins un mois de salaire. Pour la première fois, la Cour de cassation juge que les deux indemnités peuvent se cumuler, car elles ne réparent pas le même préjudice.", article: "Cass. soc., 25 mars 2026, n° 23-19.526 ; C. trav., art. L1242-13, L1245-1 et L1245-2 · Newsletter mars 2026",
+    quote: {"text": "Il paraît que la crise rend les riches plus riches et les pauvres plus pauvres. Je ne vois pas en quoi c'est une crise.", "author": "Coluche", "source": "Attribuée à Coluche", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Michel Audiard", "Socrate", "Coluche"], "bonusAnswer": 2} },
+  { theme: "Convocation à l'entretien", question: "Le salarié refuse de signer la décharge de sa convocation à l'entretien préalable, puis s'y présente. La procédure est-elle régulière ?", options: ["Non, une décharge signée est obligatoire", "Non, il fallait recommencer par lettre recommandée", "Oui, la preuve de la convocation peut être apportée par tout moyen"], answer: 2,
+    explanation: "La lettre recommandée et la remise contre décharge ne sont que des moyens de preuve. Le salarié ne contestait pas s'être présenté à l'entretien aux date et heure prévues : la procédure est régulière. Recommandation : envoyer la convocation à entretien préalable via PeopleDoc.", article: "Cass. soc., 21 janv. 2026, n° 24-16.240 ; C. trav., art. L1232-2 · Newsletter février 2026",
+    quote: {"text": "Pour qui sont ces serpents qui sifflent sur vos têtes ?", "author": "Jean Racine", "source": "Andromaque (1667), acte V, scène 5", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Jean Racine", "Albert Camus", "Aristote"], "bonusAnswer": 0} },
+  { theme: "Indemnités journalières", question: "Depuis la LFSS 2026, à quelle condition un assuré malade perçoit-il des indemnités journalières ?", options: ["Être dans l'incapacité d'occuper son emploi habituel", "Avoir au moins un an d'ancienneté", "Être dans l'incapacité d'exercer une activité professionnelle quelconque"], answer: 2,
+    explanation: "Les indemnités journalières sont versées à l'assuré incapable de continuer ou de reprendre toute activité professionnelle, et plus seulement son emploi habituel. Il ne peut pas en percevoir s'il peut exercer un emploi accessoire ou changer d'emploi. Le prescripteur peut toutefois autoriser une activité non professionnelle compatible, comme le sport ou le bénévolat.", article: "LFSS 2026 · Newsletter février 2026",
+    quote: {"text": "Il faut imaginer Sisyphe heureux.", "author": "Albert Camus", "source": "Le Mythe de Sisyphe (1942)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Spinoza", "Albert Camus", "Socrate"], "bonusAnswer": 1} },
+  { theme: "Inaptitude d'origine professionnelle", question: "La CPAM a refusé de reconnaître l'accident du travail, mais l'employeur savait que l'inaptitude avait au moins en partie une origine professionnelle. L'indemnité de préavis et le doublement de l'indemnité de licenciement sont-ils dus ?", options: ["Non, sans reconnaissance par la CPAM", "Oui : la reconnaissance par la CPAM n'est pas une condition", "Seulement après un jugement du pôle social"], answer: 1,
+    explanation: "Les règles protectrices AT/MP s'appliquent dès que l'inaptitude a, au moins partiellement, une origine professionnelle connue de l'employeur au moment du licenciement. Le juge des référés peut même accorder une provision, l'obligation n'étant pas sérieusement contestable.", article: "Cass. soc., 4 févr. 2026, n° 24-21.144 · Newsletter février 2026",
+    quote: {"text": "Nul n'est méchant volontairement.", "author": "Socrate", "source": "Platon, Protagoras, 345d-e", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Spinoza", "Socrate"], "bonusAnswer": 2} },
+  { theme: "Licenciement pendant un arrêt AT/MP", question: "Pendant un arrêt pour maladie professionnelle, l'employeur peut-il licencier pour faute grave en raison de faits commis avant l'arrêt, comme une activité parallèle malgré une clause d'exclusivité ?", options: ["Oui, des manquements antérieurs à l'arrêt peuvent fonder la faute grave", "Non, seuls les manquements à la loyauté commis pendant l'arrêt comptent", "Non, aucun licenciement n'est possible pendant un arrêt AT/MP"], answer: 0,
+    explanation: "Pendant la suspension du contrat pour AT/MP, l'employeur ne peut rompre le contrat que pour faute grave ou impossibilité de le maintenir pour un motif étranger à l'accident ou à la maladie. Il peut invoquer à cette occasion tout manquement contractuel commis avant l'arrêt.", article: "Cass. soc., 21 janv. 2026, n° 24-22.852 ; C. trav., art. L1226-9 · Newsletters février 2026 et juin 2026",
+    quote: {"text": "Nous ne nous affairons qu'en vue d'avoir du loisir.", "author": "Aristote", "source": "Éthique à Nicomaque, livre X, chap. 7", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Coluche", "Albert Camus"], "bonusAnswer": 0} },
+  { theme: "Accident du travail et date de rupture", question: "L'employeur envoie la lettre de licenciement le 31 juillet. Le salarié, victime d'un accident du travail le 30 juillet, ne l'en informe que le 1er août et reçoit la lettre le 3 août. Le licenciement est-il nul ?", options: ["Oui : la lettre a été reçue pendant la suspension du contrat pour accident du travail", "Non : la rupture se situe à l'envoi de la lettre, date à laquelle l'employeur ignorait l'accident", "Oui : l'accident est antérieur à l'envoi de la lettre"], answer: 1,
+    explanation: "La rupture intervient à la date d'envoi de la lettre, et c'est à cette date qu'on apprécie si l'employeur connaissait l'accident. Ici, l'accident était antérieur à l'envoi, mais l'employeur ne l'a appris qu'après. Le licenciement n'est donc pas nul : ses effets sont seulement reportés à la fin de la suspension du contrat. La cour d'appel, qui s'était placée à la date de réception de la lettre, est censurée.", article: "Cass. soc., 3 juin 2026, n° 25-12.335 ; C. trav., art. L1226-9 · Newsletter novembre 2026",
+    quote: {"text": "J'adore l'eau. Dans vingt, trente ans, il n'y en aura plus.", "author": "JCVD", "source": "Jean-Claude Van Damme, entretien télévisé (début des années 2000)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Spinoza", "JCVD", "Jean Racine"], "bonusAnswer": 1} },
+  { theme: "Indemnités journalières AT-MP", question: "Pour les accidents du travail et maladies professionnelles survenus à partir du 1er janvier 2027, pendant combien de temps au maximum les indemnités journalières peuvent-elles être versées ?", options: ["3 ans", "Sans limite de durée", "4 ans"], answer: 2,
+    explanation: "Un décret du 12 juin 2026 fixe une durée maximale de 4 ans, jusque-là non prévue. Le compteur est remis à zéro si la victime reprend le travail pendant au moins un an avant une nouvelle interruption liée au même risque professionnel.", article: "Décret du 12 juin 2026 ; CSS, art. D433-9 · Newsletter juin 2026",
+    quote: {"text": "Quand les types de 130 kilos disent certaines choses, ceux de 60 kilos les écoutent.", "author": "Michel Audiard", "source": "Cent mille dollars au soleil (1964)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Coluche", "Jean Racine", "Michel Audiard"], "bonusAnswer": 2} },
+  { theme: "Harcèlement et prescription", question: "Un salarié conteste son licenciement en invoquant un harcèlement moral. D'où court le délai de prescription ?", options: ["De la date du licenciement", "Du dernier acte de harcèlement allégué", "De son alerte à l'inspection du travail"], answer: 0,
+    explanation: "Pour une action portant sur la rupture du contrat fondée sur le harcèlement, le délai de 5 ans court à compter du licenciement. En revanche, pour réparer un harcèlement subi pendant le contrat, il court à compter du dernier acte de harcèlement allégué.", article: "Cass. soc., 9 avr. 2026, n° 24-14.539 · Newsletter juin 2026",
+    quote: {"text": "Tout ce que je sais, c'est que je ne sais rien.", "author": "Socrate", "source": "Formule traditionnelle, d'après Platon, Apologie de Socrate, 21d", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Albert Camus", "Socrate"], "bonusAnswer": 2} },
+  { theme: "Obligation de formation", question: "Une salariée n'a suivi qu'une seule formation en 28 ans. Ce manquement de l'employeur suffit-il à lui ouvrir droit à des dommages-intérêts ?", options: ["Oui, le préjudice est nécessairement constitué", "Oui, et il justifie automatiquement la résiliation judiciaire", "Non, elle doit prouver une dégradation de son employabilité"], answer: 2,
+    explanation: "Le manquement à l'obligation d'adaptation et de formation est établi, mais il ne constitue pas à lui seul un préjudice nécessairement indemnisable. La salariée ne démontrait aucune dégradation concrète de son employabilité.", article: "Cass. soc., n° 25-10.517 · Newsletter juin 2026",
+    quote: {"text": "Quand on pense qu'il suffirait que les gens ne les achètent plus pour que ça ne se vende pas !", "author": "Coluche", "source": "Attribuée à Coluche, à propos de la publicité", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Albert Camus", "Coluche", "Spinoza"], "bonusAnswer": 1} },
+  { theme: "Enquête", question: "L'employeur doit-il obligatoirement entendre le salarié mis en cause dans une enquête interne pour harcèlement moral et lui communiquer les éléments recueillis avant l'engagement d'une procédure disciplinaire ?", options: ["Oui", "Non", "Je ne sais pas"], answer: 1,
+    explanation: "Au stade de l'enquête interne, le respect des droits de la défense n'oblige pas l'employeur à entendre le salarié mis en cause. Il n'a pas non plus à lui communiquer les pièces recueillies ni à le confronter aux salariés dont les témoignages le mettent en cause. Cette règle pourrait évoluer : l'article III de la proposition de loi intégrale visant à lutter contre les violences sexuelles et sexistes prévoit de rendre obligatoire l'audition de la personne mise en cause pour les enquêtes liées au harcèlement sexuel.", article: "Cass. soc., 21 oct. 2026, n° 24-13.852 F-D",
+    quote: {"text": "Le jour n'est pas plus pur que le fond de mon cœur.", "author": "Jean Racine", "source": "Phèdre (1677), acte IV, scène 2", "hint": "Un alexandrin de tragédie classique, prononcé par Hippolyte devant son père Thésée.", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Jean Racine", "Albert Camus", "Socrate"], "bonusAnswer": 0} },
+  { theme: "Vie privée", question: "L'employeur transmet à un syndicat la lettre d'une salariée sans masquer son adresse personnelle. Qu'en juge la Cour de cassation ?", options: ["C'est une atteinte à la vie privée de la salariée", "Aucune faute : le syndicat est tenu à la discrétion", "Une faute seulement si l'adresse est affichée publiquement"], answer: 0,
+    explanation: "Le droit au respect de la vie privée englobe la protection du domicile. Divulguer l'adresse personnelle de la salariée sans son accord porte atteinte à sa vie privée.", article: "Cass. soc., 11 févr. 2026, n° 24-18.087 · Newsletter juin 2026",
+    quote: {"text": "Au milieu de l'hiver, j'apprenais enfin qu'il y avait en moi un été invincible.", "author": "Albert Camus", "source": "« Retour à Tipasa », dans L'Été (1954)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Albert Camus", "Jean Racine", "Spinoza"], "bonusAnswer": 0} },
+  { theme: "Contacter un salarié en arrêt", question: "Un employeur appelle un salarié en arrêt maladie jusqu'à trois fois par jour et lui envoie un SMS à 22 h 37 pour lui demander de rappeler. Est-ce un manquement à la bonne foi ?", options: ["Oui, tout contact pendant un arrêt maladie est interdit", "Non : prendre de ses nouvelles et régler l'administratif reste possible", "Oui, en raison du SMS envoyé après 22 h"], answer: 1,
+    explanation: "Tenter de joindre un salarié absent, même sur son téléphone personnel, est compatible avec la nécessité de prendre de ses nouvelles et de régler des questions administratives. Le salarié n'était pas tenu de lire ni de répondre aussitôt au SMS tardif.", article: "CA Metz, 9 sept. 2026, n° 24/00416 · Newsletter octobre 2026",
+    quote: {"text": "La paix n'est pas l'absence de guerre, c'est une vertu qui naît de la force d'âme.", "author": "Spinoza", "source": "Traité politique, chap. V, § 4 (1677)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Spinoza", "Coluche"], "bonusAnswer": 1} },
+  { theme: "Dénigrement sur messagerie", question: "Une juriste dénigre et insulte sa hiérarchie sur la messagerie Discord mise à disposition par l'employeur, depuis son compte personnel. Ces messages peuvent-ils fonder une faute grave ?", options: ["Oui, ils ne relèvent pas de sa vie privée", "Non, ce sont des échanges privés puisque le compte est personnel", "Non, seuls des propos tenus publiquement peuvent être sanctionnés"], answer: 0,
+    explanation: "Des propos dénigrants, injurieux ou haineux échangés sur une messagerie fournie par l'employeur, ou tenus dans une salle de pause mal isolée, peuvent fonder une faute grave. Tout dépend des circonstances et du contenu : ici, ils ne relevaient pas de la vie privée.", article: "Cass. soc., 23 sept. 2026, n° 25-14.347 et 25-14.348 · Newsletter octobre 2026",
+    quote: {"text": "L'ami est un autre soi-même.", "author": "Aristote", "source": "Éthique à Nicomaque, livre IX, chap. 4", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Socrate", "Jean Racine", "Aristote"], "bonusAnswer": 2} },
+  { theme: "Vie personnelle et trouble", question: "Un directeur d'agence mène deux relations cachées avec deux salariées de son agence, qui se retrouvent en arrêt de travail. Peut-il être licencié ?", options: ["Non, cela relève strictement de sa vie privée", "Oui, pour faute grave automatique", "Oui, si son comportement crée un trouble objectif caractérisé dans l'entreprise"], answer: 2,
+    explanation: "Un fait de la vie personnelle peut justifier un licenciement non disciplinaire s'il crée un trouble objectif caractérisé. Ici, les fonctions de direction du salarié, les arrêts des deux salariées et l'atteinte à son autorité caractérisent ce trouble : le licenciement repose sur une cause réelle et sérieuse.", article: "Cass. soc., 21 oct. 2026, n° 24-22.661 · Newsletter octobre 2026",
+    quote: {"text": "Quand tu prends confiance en la confiance, tu deviens confiant.", "author": "JCVD", "source": "Attribuée à Jean-Claude Van Damme", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["JCVD", "Spinoza", "Albert Camus"], "bonusAnswer": 0} },
+];
+
+/* ============================================================
+   2. STOCKAGE LOCAL (protégé : le site fonctionne même sans)
+   ============================================================ */
+const K_PROGRESS = "avent-ds-progress-v4", K_QUESTIONS = "avent-ds-questions-v4", K_PIN = "avent-ds-pin-v1";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+/* ============================================================
+   3. OUTILS : pseudo, dates, scores, code vérifiable
+   ============================================================ */
+const P1 = ["Juriste", "Prudhomme", "Clause", "Avenant", "Préavis", "Greffier", "Conseillère", "Bulletin", "Forfait", "Référent", "Plaideur", "Codicille"];
+const P2 = ["_Hivernal", "_Givré", "_Étoilé", "_du_Réveillon", "_des_Neiges", "_Doré", "_Boréal", "_de_Minuit", "_Flocon", "_Polaire"];
+function randomPseudo() {
+  const r = (a) => a[Math.floor(Math.random() * a.length)];
+  if (Math.random() < 0.3) return ["CodeDuTravail_", "Article_L", "Convention_", "Prudhommes_"][Math.floor(Math.random() * 4)] + (10 + Math.floor(Math.random() * 90));
+  return r(P1) + r(P2);
+}
+function cleanPseudo(s) { return (s || "").replace(/[|<>]/g, "").replace(/\s+/g, "_").slice(0, 28); }
+
+function isUnlocked(day, demo) {
+  if (demo) return true;
+  const n = new Date(), m = n.getMonth();
+  if (m === 11) return n.getDate() >= day;
+  if (m === 0) return true; // janvier : la saison précédente reste ouverte
+  return false;
+}
+function todayDay() { const n = new Date(); return n.getMonth() === 11 && n.getDate() <= 24 ? n.getDate() : null; }
+function daysUntilDec1() { const n = new Date(); const t = new Date(n.getFullYear(), 11, 1); return Math.ceil((t - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000); }
+
+function tally(progress) {
+  let law = 0, art = 0, days = 0;
+  for (let d = 1; d <= 24; d++) {
+    const p = progress[d]; if (!p) continue;
+    if (p.law && p.law.correct) law++;
+    if (p.art && p.art.correct) art++;
+    if (p.art) days++;
+  }
+  return { law, art, days, score: law * 100 + art * 50 };
+}
+const fmt = (n) => n.toLocaleString("fr-FR");
+
+const SALT = "AventDS·Code-du-Travail·2026";
+function fnv(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function checksum(s) { return (fnv(SALT + s).toString(36) + fnv(s + SALT).toString(36)).toUpperCase().slice(0, 6); }
+function b64e(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function b64d(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return decodeURIComponent(escape(atob(s))); }
+function makeCode(pseudo, t) {
+  const d = new Date(); const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const payload = [pseudo, t.law, t.art, t.days, date].join("|");
+  return `AVENT-${b64e(payload)}-${checksum(payload)}`;
+}
+function readCode(code) {
+  try {
+    const m = code.trim().match(/^AVENT-([A-Za-z0-9_-]+)-([A-Z0-9]{6})$/);
+    if (!m) return { error: "Ce texte n'a pas le format d'un code de score (AVENT-…)." };
+    const payload = b64d(m[1]);
+    if (checksum(payload) !== m[2]) return { error: "Code altéré : la clé de contrôle ne correspond pas." };
+    const [pseudo, law, art, days, date] = payload.split("|");
+    const L = +law, A = +art, D = +days;
+    if (![L, A, D].every((x) => Number.isInteger(x) && x >= 0 && x <= 24)) return { error: "Code incohérent." };
+    return { pseudo, law: L, art: A, days: D, date, score: L * 100 + A * 50 };
+  } catch (e) { return { error: "Code illisible. Vérifiez qu'il a été copié en entier." }; }
+}
+
+/* Profils fictifs : leur progression suit le nombre de cases ouvertes */
+const BOTS = [
+  { name: "Maître_Prudhomme", law: 0.92, art: 0.5, role: "Avocat en droit social" },
+  { name: "RH_Étoilée", law: 0.8, art: 0.78, role: "Responsable RH" },
+  { name: "Clause_de_Mobilité", law: 0.72, art: 0.42, role: "Juriste d'entreprise" },
+  { name: "Inspectrice_du_Givre", law: 0.66, art: 0.9, role: "Inspection du travail" },
+  { name: "Avenant_de_Noël", law: 0.55, art: 0.6, role: "Élu CSE" },
+];
+const h01 = (s) => fnv(s) / 4294967296;
+function botStats(b, open) {
+  let law = 0, art = 0, days = 0;
+  for (let d = 1; d <= open; d++) {
+    if (h01(b.name + d + "skip") < 0.05) continue;
+    days++;
+    if (h01(b.name + d + "L") < b.law) law++;
+    if (h01(b.name + d + "A") < b.art) art++;
+  }
+  return { law, art, days, score: law * 100 + art * 50 };
+}
+
+/* ============================================================
+   5. PETITS COMPOSANTS
+   ============================================================ */
+function Modal({ onClose, wide, children, label }) {
+  useEffect(() => {
+    const k = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k); const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = prev; };
+  }, [onClose]);
+  return (
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()} role="dialog" aria-modal="true" aria-label={label}>
+      <div className={"sheet" + (wide ? " wide" : "")}>{children}</div>
+    </div>
+  );
+}
+function SheetHead({ eyebrow, title, onClose, right }) {
+  return (
+    <div className="sheet-head px-5 py-4 flex items-start gap-4">
+      <div className="min-w-0 flex-1">
+        {eyebrow && <div className="eyebrow" style={{ color: "var(--gold)" }}>{eyebrow}</div>}
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold leading-tight mt-0.5">{title}</h2>
+      </div>
+      {right}
+      <button onClick={onClose} className="btn-ghost" aria-label="Fermer">Fermer ✕</button>
+    </div>
+  );
+}
+const LETTERS = ["A", "B", "C"];
+
+/* ============================================================
+   5 bis. AMBIANCE : musique (Web Audio) et paillettes, qui montent jusqu'au 24
+   ============================================================ */
+const Music = (() => {
+  const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const hz = (n) => { const m = n.match(/^([A-G])(#?)(\d)$/); const midi = 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] ? 1 : 0); return 440 * Math.pow(2, (midi - 69) / 12); };
+  const TRIADS = { C: ["C", "E", "G"], F: ["F", "A", "C"], G: ["G", "B", "D"] };
+  // Douce nuit (Gruber, 1818) et Vive le vent / Jingle Bells (Pierpont, 1857) : domaine public
+  const SILENT = { beat: 0.6, bar: 3, sleigh: false,
+    notes: [["G4",1.5],["A4",.5],["G4",1],["E4",3],["G4",1.5],["A4",.5],["G4",1],["E4",3],["D5",2],["D5",1],["B4",3],["C5",2],["C5",1],["G4",3],
+      ["A4",2],["A4",1],["C5",1.5],["B4",.5],["A4",1],["G4",1.5],["A4",.5],["G4",1],["E4",3],["A4",2],["A4",1],["C5",1.5],["B4",.5],["A4",1],["G4",1.5],["A4",.5],["G4",1],["E4",3],
+      ["D5",2],["D5",1],["F5",1.5],["D5",.5],["B4",1],["C5",3],["E5",3],["C5",1],["G4",1],["E4",1],["G4",1.5],["F4",.5],["D4",1],["C4",6]],
+    chords: "C C C C G G C C F F C C F F C C G G C C C G C C".split(" ") };
+  const JINGLE = { beat: 0.42, bar: 4, sleigh: true,
+    notes: [["E4",1],["E4",1],["E4",2],["E4",1],["E4",1],["E4",2],["E4",1],["G4",1],["C4",1.5],["D4",.5],["E4",4],["F4",1],["F4",1],["F4",1.5],["F4",.5],["F4",1],["E4",1],["E4",1],["E4",.5],["E4",.5],["E4",1],["D4",1],["D4",1],["E4",1],["D4",2],["G4",2],
+      ["E4",1],["E4",1],["E4",2],["E4",1],["E4",1],["E4",2],["E4",1],["G4",1],["C4",1.5],["D4",.5],["E4",4],["F4",1],["F4",1],["F4",1],["F4",1],["F4",1],["E4",1],["E4",1],["E4",.5],["E4",.5],["G4",1],["G4",1],["F4",1],["D4",1],["C4",4]],
+    chords: "C C C C F C G G C C C C F C G C".split(" ") };
+  let ctx = null, master = null, noise = null, timer = null, level = 0, turn = 0;
+  function bell(t, f, d, g) {
+    [[1, 1], [2.76, .28], [5.4, .08]].forEach(([k, a]) => {
+      const o = ctx.createOscillator(), v = ctx.createGain(); o.type = "sine"; o.frequency.value = f * k;
+      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g * a, t + 0.008); v.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.9);
+      o.connect(v).connect(master); o.start(t); o.stop(t + d + 1);
+    });
+  }
+  function tone(t, f, d, g, type) {
+    const o = ctx.createOscillator(), v = ctx.createGain(); o.type = type; o.frequency.value = f;
+    v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + 0.06); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(v).connect(master); o.start(t); o.stop(t + d + 0.05);
+  }
+  function sleigh(t) {
+    if (!noise) { const b = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; noise = b; }
+    const s = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), v = ctx.createGain(); s.buffer = noise; hp.type = "highpass"; hp.frequency.value = 7000;
+    v.gain.setValueAtTime(0.09, t); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.09); s.connect(hp).connect(v).connect(master); s.start(t); s.stop(t + 0.1);
+  }
+  function playSong() {
+    if (!ctx) return;
+    const s = level < 12 ? SILENT : (turn++ % 2 === 0 ? JINGLE : SILENT);
+    const beat = s.beat * (level >= 20 ? 0.93 : 1), t0 = ctx.currentTime + 0.15; let t = t0;
+    s.notes.forEach(([n, d]) => { bell(t, hz(n), d * beat, 0.16); t += d * beat; });
+    s.chords.forEach((ch, i) => {
+      const tb = t0 + i * s.bar * beat, len = s.bar * beat;
+      if (level >= 8) tone(tb, hz(TRIADS[ch][0] + "2"), len * 0.95, 0.12, "triangle");
+      if (level >= 16) TRIADS[ch].forEach((n) => tone(tb, hz(n + "3"), len, 0.025, "sine"));
+      if (level >= 16 && s.sleigh) for (let k = 0; k < s.bar * 2; k++) sleigh(tb + k * beat / 2);
+    });
+    timer = setTimeout(playSong, (t - t0) * 1000 + 900);
+  }
+  return {
+    start(l) {
+      if (ctx) return true; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      try { ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination); level = l; turn = 0; noise = null; playSong(); return true; } catch (e) { ctx = null; return false; }
+    },
+    stop() { clearTimeout(timer); if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; } },
+    setLevel(l) { level = l; },
+  };
+})();
+
+function Sparkles({ level, on, burst, dim }) {
+  const ref = useRef(null);
+  const st = useRef({ parts: [], level, w: 0, h: 0, draw: null });
+  st.current.level = level; st.current.dim = dim;
+  useEffect(() => {
+    if (!on || !ref.current) return;
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cv = ref.current, c = cv.getContext("2d"), S = st.current; let raf = 0, last = performance.now();
+    const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); S.w = innerWidth; S.h = innerHeight; cv.width = S.w * dpr; cv.height = S.h * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    resize(); window.addEventListener("resize", resize);
+    const pal = () => { const L = S.level, base = ["#f3d778", "#d4af37", "#fff3c4", "#ffffff"]; return L >= 18 ? base.concat(["#e25555", "#8fd6a6"]) : base; };
+    const mk = (y) => { const p = pal(); return { x: Math.random() * S.w, y: y == null ? Math.random() * S.h : y, r: 0.9 + Math.random() * 1.6 * (1 + S.level / 20), vy: 0.12 + Math.random() * 0.45, vx: 0, ph: Math.random() * 6.3, sp: 0.02 + Math.random() * 0.05, star: Math.random() < 0.3, col: p[Math.floor(Math.random() * p.length)], life: Infinity }; };
+    const target = () => reduce ? Math.round(4 + S.level * 1.2) : Math.round(8 + S.level * 7);
+    if (!S.parts.some((p) => p.life === Infinity)) for (let i = 0; i < target(); i++) S.parts.push(mk());
+    const shape = (p, a) => {
+      c.globalAlpha = a * 0.18; c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.r * 2.6, 0, 7); c.fill();
+      c.globalAlpha = a;
+      if (p.star) { const r = p.r * 2.2; c.beginPath(); c.moveTo(p.x, p.y - r); c.quadraticCurveTo(p.x, p.y, p.x + r, p.y); c.quadraticCurveTo(p.x, p.y, p.x, p.y + r); c.quadraticCurveTo(p.x, p.y, p.x - r, p.y); c.quadraticCurveTo(p.x, p.y, p.x, p.y - r); c.fill(); }
+      else { c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
+    };
+    const frame = (now) => {
+      const dt = Math.min(50, now - last) / 16.7; last = now;
+      const P = S.parts, T = target(); let amb = P.reduce((n, p) => n + (p.life === Infinity ? 1 : 0), 0);
+      if (amb < T && Math.random() < 0.5) { P.push(mk(-8)); amb++; }
+      c.clearRect(0, 0, S.w, S.h);
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i];
+        if (!reduce) { p.ph += p.sp * dt; p.x += (Math.sin(p.ph) * 0.35 + p.vx) * dt; p.y += p.vy * dt; if (p.life !== Infinity) { p.vy += 0.05 * dt; p.vx *= 0.985; p.life -= dt; } }
+        const gone = p.y > S.h + 12 || p.life <= 0;
+        if (gone) { if (p.life === Infinity && amb <= T) { Object.assign(p, mk(-8)); } else { P.splice(i, 1); if (p.life === Infinity) amb--; continue; } }
+        const a = p.life === Infinity ? (0.35 + 0.55 * Math.abs(Math.sin(p.ph * 2))) * (S.dim ? 0.3 : 1) : Math.min(1, p.life / 40);
+        shape(p, a);
+      }
+      c.globalAlpha = 1;
+      if (!reduce || P.some((p) => p.life !== Infinity)) raf = requestAnimationFrame(frame);
+    };
+    S.draw = () => { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); };
+    raf = requestAnimationFrame(frame);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); c.clearRect(0, 0, S.w, S.h); S.draw = null; };
+  }, [on]);
+  useEffect(() => {
+    if (!on || !burst.n) return;
+    const S = st.current, n = burst.big ? 240 : 80, cols = ["#f3d778", "#d4af37", "#fff3c4", "#e25555", "#8fd6a6", "#ffffff"];
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * (burst.big ? 7 : 4.5);
+      S.parts.push({ x: S.w / 2, y: S.h * 0.38, r: 1.2 + Math.random() * 2.4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.5, ph: Math.random() * 6, sp: 0.1, star: Math.random() < 0.4, col: cols[i % cols.length], life: 70 + Math.random() * 70 }); }
+    S.draw && S.draw();
+  }, [burst.n]);
+  if (!on) return null;
+  return <canvas ref={ref} aria-hidden="true" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 55 }} />;
+}
+
+/* ============================================================
+   7. PORTE DU CALENDRIER
+   ============================================================ */
+function Door({ day, unlocked, today, rec, opening, onOpen, cfg }) {
+  const done = !!(rec && rec.art);
+  const started = !!(rec && rec.law) && !done;
+  const [shake, setShake] = useState(false);
+  const pts = done ? (rec.law.correct ? 100 : 0) + (rec.art.correct ? 50 : 0) : 0;
+  const open = done || opening;
+  const click = () => {
+    if (!unlocked) { setShake(true); setTimeout(() => setShake(false), 420); onOpen(day, false); return; }
+    onOpen(day, true);
+  };
+  return (
+    <button type="button" onClick={click}
+      className={"door" + (open ? " is-open" : "") + (done ? " is-done" : "") + (!unlocked ? " is-locked" : "") + (today ? " is-today" : "") + (shake ? " shake" : "")}
+      aria-label={`Jour ${day}` + (!unlocked ? ", verrouillé" : done ? `, terminé, ${pts} points` : started ? ", question bonus en attente" : ", à ouvrir")}>
+      <div className="door-recess">
+        {done ? <div className="recess-quote"><b>«</b><em>{cfg.quote.text.length > 42 ? cfg.quote.text.slice(0, 40).replace(/\s+\S*$/, "").replace(/[\s,;:.]+$/, "") + "…" : cfg.quote.text}</em><span>{cfg.quote.author}</span></div>
+          : <span className="font-display text-3xl" style={{ color: "var(--gold)" }}>✦</span>}
+        {done && <span className="badge-pts tnum">{pts} pts</span>}
+      </div>
+      <div className="door-leaf">
+        <div className={"face face-front v" + (day % 3)}>
+          <div className="ribbon" />
+          <span className="door-num tnum">{day}</span>
+          <span className="door-sub">{!unlocked ? `🔒 ${day} déc.` : started ? "Bonus en attente" : today ? "Aujourd'hui" : "Ouvrir"}</span>
+        </div>
+        <div className="face face-inner" />
+      </div>
+    </button>
+  );
+}
+
+/* ============================================================
+   8. FENÊTRE DU JOUR : droit social puis Citation mystère
+   ============================================================ */
+function DayModal({ day, cfg, rec, onAnswer, onClose, onLeaderboard, isFinal }) {
+  const [step, setStep] = useState(rec && rec.law ? "art" : "law");
+  const [sel, setSel] = useState(null);
+  const [hint, setHint] = useState(false);
+  const law = rec && rec.law, art = rec && rec.art;
+  const dayPts = (law && law.correct ? 100 : 0) + (art && art.correct ? 50 : 0);
+  const q = cfg.quote;
+
+  const Options = ({ options, answered, answer }) => (
+    <div className="grid gap-2.5 mt-4">
+      {options.map((o, i) => {
+        let cls = "opt";
+        if (answered) { if (i === answer) cls += " good"; else if (i === answered.choice) cls += " bad"; }
+        else if (sel === i) cls += " sel";
+        return (
+          <button key={i} type="button" className={cls} disabled={!!answered} onClick={() => setSel(i)} aria-pressed={sel === i}>
+            <span className="letter">{LETTERS[i]}</span><span className="pt-0.5 min-w-0">{o}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <Modal onClose={onClose} label={`Jour ${day}`}>
+      <SheetHead eyebrow={`Jour ${day} · ${step === "law" ? "Étape 1 sur 2 · Droit social · 100 pts" : "Étape 2 sur 2 · Citation mystère · 50 pts"}`}
+        title={step === "law" ? cfg.theme : "La Citation mystère"} onClose={onClose} />
+      <div className="px-5 sm:px-7 py-6">
+        {step === "law" && (
+          <div>
+            <p className="text-lg sm:text-xl font-semibold leading-snug">{cfg.question}</p>
+            <Options options={cfg.options} answered={law} answer={cfg.answer} />
+            {!law && (
+              <div className="mt-5 flex justify-end">
+                <button className="btn-gold" disabled={sel === null} onClick={() => { onAnswer(day, "law", sel, sel === cfg.answer); setSel(null); }}>Valider ma réponse</button>
+              </div>
+            )}
+            {law && (
+              <div className="mt-5 grid gap-4">
+                <div className={"verdict " + (law.correct ? "good" : "bad")}>
+                  <div className="font-display text-xl font-semibold" style={{ color: law.correct ? "var(--ok)" : "var(--bordeaux)" }}>
+                    {law.correct ? "Bonne réponse : +100 pts" : `Raté. La bonne réponse était ${LETTERS[cfg.answer]}.`}
+                  </div>
+                  <p className="mt-2 leading-relaxed">{cfg.explanation}</p>
+                  {cfg.article && <div className="mt-3"><span className="article">{cfg.article}</span></div>}
+                </div>
+                <div className="flex justify-end">
+                  <button className="btn-gold" onClick={() => setStep("art")}>Question bonus : la citation mystère →</button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {step === "art" && (
+          <div>
+            <figure className="quote-card">
+              <blockquote className="quote-text">{q.text}</blockquote>
+              <figcaption className="quote-sign">{art ? q.author : "Auteur à identifier"}</figcaption>
+            </figure>
+            <p className="text-lg sm:text-xl font-semibold leading-snug mt-6">{q.bonusQuestion}</p>
+            {!art && q.hint && (
+              <div className="mt-2">
+                {hint ? <p className="text-sm italic rounded-lg p-3" style={{ background: "#fbf7ea", border: "1px solid #e4d6a6" }}>Indice : {q.hint}</p>
+                  : <button className="text-sm font-semibold underline underline-offset-4" style={{ color: "var(--gold-ink)" }} onClick={() => setHint(true)}>Afficher l'indice (sans pénalité)</button>}
+              </div>
+            )}
+            <Options options={q.bonusOptions} answered={art} answer={q.bonusAnswer} />
+            {!art && (
+              <div className="mt-5 flex justify-end">
+                <button className="btn-gold" disabled={sel === null} onClick={() => { onAnswer(day, "art", sel, sel === q.bonusAnswer); setSel(null); }}>Valider ma réponse</button>
+              </div>
+            )}
+            {art && (
+              <div className="mt-6 grid gap-4">
+                <div className="cartel p-4 sm:p-5">
+                  <div className="eyebrow" style={{ color: "var(--gold-ink)" }}>{art.correct ? "Bien vu : +50 pts" : `Raté. La bonne réponse était ${LETTERS[q.bonusAnswer]}.`}</div>
+                  <div className="font-display text-2xl sm:text-3xl font-semibold leading-tight mt-1">{q.author}</div>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 mt-3 text-[0.95rem]">
+                    <dt style={{ color: "var(--muted)" }}>Source</dt><dd className="font-semibold">{q.source}</dd>
+                  </dl>
+                  {q.context && <p className="mt-3 leading-relaxed">{q.context}</p>}
+                </div>
+                <div className="rounded-xl p-4 flex flex-wrap items-center gap-4" style={{ background: "var(--navy)", color: "#eef2f8" }}>
+                  <div className="min-w-0 flex-1">
+                    <div className="eyebrow" style={{ color: "var(--gold)" }}>Total du jour {day}</div>
+                    <div className="text-sm mt-1" style={{ color: "#aab4c8" }}>Droit social : {law && law.correct ? "100" : "0"} pts · Bonus citation : {art.correct ? "50" : "0"} pts</div>
+                  </div>
+                  <div className="font-display text-4xl font-bold tnum" style={{ color: "var(--gold)" }}>{dayPts} <span className="text-xl">pts</span></div>
+                </div>
+                <div className="flex flex-wrap justify-end gap-3">
+                  {law && <button className="btn-line" onClick={() => setStep("law")}>Revoir la question de droit</button>}
+                  {isFinal ? <button className="btn-gold" onClick={onLeaderboard}>Voir le classement final →</button>
+                    : <button className="btn-gold" onClick={onClose}>Refermer la case</button>}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+/* ============================================================
+   CONFIGURATION — collez entre les guillemets l'adresse de votre script Google
+   (elle se termine par /exec). Laissée vide, la page fonctionne en mode local.
+   ============================================================ */
+const API_URL = "";
+
+/* ============================================================
+   9. CONNEXION AU SERVEUR (Google Sheets) ou mode local de secours
+   ============================================================ */
+const K_SESSION = "avent-ds-session-v1";
+const K_LOCALDB = "avent-ds-localdb-v1";
+const PARTS = ["law", "art"];
+function localApi() {
+  const db = () => store.get(K_LOCALDB, { players: {} });
+  const key = (p) => p.toLowerCase();
+  const tallyOf = (progress) => tally(progress);
+  return {
+    local: true,
+    async call(b) {
+      const d = db(); const settings = { testMode: true, maxPlayers: 30, final: false, players: Object.keys(d.players).length };
+      if (b.action === "board") {
+        const rows = Object.values(d.players).map((pl) => ({ pseudo: pl.pseudo, ...tallyOf(pl.progress) }))
+          .sort((x, y) => y.score - x.score || y.law - x.law || y.art - x.art || x.pseudo.localeCompare(y.pseudo));
+        rows.forEach((r, i) => { const p = rows[i - 1]; r.rank = p && p.score === r.score && p.law === r.law && p.art === r.art ? p.rank : i + 1; });
+        const me = rows.find((r) => r.pseudo.toLowerCase() === String(b.pseudo || "").toLowerCase()) || null;
+        return { ok: true, podium: rows.filter((r) => r.rank <= 3 && r.score > 0), me, total: rows.length, settings };
+      }
+      const pl = d.players[key(b.pseudo || "")];
+      if (b.action === "register") {
+        if (pl) throw new Error("Ce pseudo est déjà pris. Choisissez-en un autre ou reconnectez-vous.");
+        d.players[key(b.pseudo)] = { pseudo: b.pseudo, pin: b.pin, progress: {} }; store.set(K_LOCALDB, d);
+        return { ok: true, pseudo: b.pseudo, progress: {}, settings };
+      }
+      if (!pl || pl.pin !== b.pin) throw new Error("Pseudo ou code incorrect.");
+      if (b.action === "login") return { ok: true, pseudo: pl.pseudo, progress: pl.progress, settings };
+      if (b.action === "answer") {
+        const rec = pl.progress[b.day] || {};
+        if (!rec[b.part]) {
+          const cfg = DEFAULT_DAYS[b.day - 1];
+          const correct = b.part === "law" ? b.choice === cfg.answer : b.choice === cfg.quote.bonusAnswer;
+          rec[b.part] = { choice: b.choice, correct }; pl.progress[b.day] = rec; store.set(K_LOCALDB, d);
+        }
+        return { ok: true, progress: pl.progress, settings };
+      }
+      throw new Error("Action inconnue.");
+    },
+  };
+}
+const api = API_URL ? {
+  local: false,
+  async call(body) {
+    let r;
+    try { r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), redirect: "follow" }); }
+    catch (e) { throw new Error("Connexion impossible. Vérifiez votre accès à internet, puis réessayez."); }
+    let j; try { j = await r.json(); } catch (e) { throw new Error("Le serveur a renvoyé une réponse illisible. Prévenez l'organisateur."); }
+    if (!j.ok) throw new Error(j.error || "Erreur inconnue.");
+    return j;
+  },
+} : localApi();
+
+/* ============================================================
+   10. ÉCRAN D'ACCUEIL : pseudo + code à 4 chiffres
+   ============================================================ */
+function Welcome({ onAuth, initialError }) {
+  const [mode, setMode] = useState("register");
+  const [name, setName] = useState("");
+  const [pin, setPin] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(initialError || null);
+  const flakesEls = useMemo(() => Array.from({ length: 40 }, () => ({ left: Math.random() * 100 + "%", delay: -Math.random() * 8 + "s", dur: 5 + Math.random() * 6 + "s", s: 2 + Math.random() * 3 })), []);
+  const ok = cleanPseudo(name).length >= 2 && /^\d{4}$/.test(pin);
+  const submit = async (e) => {
+    e.preventDefault(); if (!ok || busy) return; setBusy(true); setErr(null);
+    try { const res = await api.call({ action: mode, pseudo: cleanPseudo(name), pin }); onAuth(res, pin); }
+    catch (er) { setErr(er.message); setBusy(false); }
+  };
+  return (
+    <div className="min-h-screen flex flex-col">
+      <header className="robe relative overflow-hidden">
+        <div className="snow" aria-hidden="true">{flakesEls.map((f, i) => <i key={i} style={{ left: f.left, animationDelay: f.delay, animationDuration: f.dur, width: f.s, height: f.s }} />)}</div>
+        <div className="gutter relative max-w-3xl mx-auto py-12 sm:py-16 text-center">
+          <div className="eyebrow" style={{ color: "var(--gold)" }}>Du 1er au 24 décembre · 24 cases · 3 600 points</div>
+          <h1 className="font-display text-4xl sm:text-6xl font-semibold mt-3 leading-[1.05]">Calendrier de l'Avent<br /><span style={{ color: "var(--gold)" }}>du Droit Social</span> <span className="italic font-medium">&amp; des Grandes Citations</span></h1>
+          <p className="muted mt-4 max-w-xl mx-auto text-base sm:text-lg">Chaque jour, une question de droit du travail (100 pts), puis une citation mystère dont il faut retrouver l'auteur (50 pts bonus).</p>
+        </div>
+      </header>
+      <main className="gutter flex-1 w-full max-w-xl mx-auto py-10">
+        <form className="bg-white rounded-2xl border p-6 sm:p-8 grid gap-4" style={{ borderColor: "var(--line)", boxShadow: "0 10px 30px rgba(15,23,42,.08)" }} onSubmit={submit}>
+          <div className="grid grid-cols-2 gap-2" role="tablist">
+            <button type="button" className="daychip py-2" aria-pressed={mode === "register"} onClick={() => { setMode("register"); setErr(null); }}>Je m'inscris</button>
+            <button type="button" className="daychip py-2" aria-pressed={mode === "login"} onClick={() => { setMode("login"); setErr(null); }}>Je me reconnecte</button>
+          </div>
+          <div className="field">
+            <label htmlFor="pseudo">Votre pseudonyme</label>
+            <input id="pseudo" type="text" autoComplete="off" maxLength={28} value={name} onChange={(e) => setName(e.target.value)} placeholder="ex. Juriste_Hivernal" />
+          </div>
+          {mode === "register" && <button type="button" className="btn-line justify-self-start" onClick={() => setName(randomPseudo())}>🎲 Générer un pseudo aléatoire</button>}
+          <div className="field">
+            <label htmlFor="pin">{mode === "register" ? "Choisissez un code à 4 chiffres" : "Votre code à 4 chiffres"}</label>
+            <input id="pin" type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="••••" />
+          </div>
+          {err && <p className="text-sm font-semibold" style={{ color: "var(--bordeaux)" }} role="alert">{err}</p>}
+          <button type="submit" className="btn-gold" disabled={!ok || busy}>{busy ? "Connexion…" : mode === "register" ? "Créer mon accès et entrer" : "Entrer dans le calendrier"}</button>
+          <div className="rounded-xl p-4 text-sm" style={{ background: "var(--vellum)", color: "var(--muted)" }}>
+            <strong style={{ color: "var(--ink)" }}>Ni e-mail, ni nom, ni mot de passe.</strong> Seuls votre pseudo et vos réponses sont enregistrés, pour établir le classement commun. Notez votre code : il vous permet de reprendre votre partie sur un autre appareil.
+          </div>
+          {api.local && <p className="text-xs" style={{ color: "var(--muted)" }}>Mode local : la page n'est pas encore reliée au classement en ligne. Les scores restent dans ce navigateur.</p>}
+        </form>
+      </main>
+    </div>
+  );
+}
+
+/* ============================================================
+   11. PODIUM ET GAGNANT (le serveur ne transmet que le top 3 et votre position)
+   ============================================================ */
+function rankLabel(n) { return n === 1 ? "1er" : n + "e"; }
+function namesOf(list) { const n = list.map((p) => p.pseudo); return n.length <= 1 ? (n[0] || "") : n.slice(0, -1).join(", ") + " et " + n[n.length - 1]; }
+function Podium({ podium, final }) {
+  const slots = [
+    { rank: 2, h: 96, medal: "🥈", bg: "linear-gradient(180deg,#e6eaf0,#b9c1cd)" },
+    { rank: 1, h: 140, medal: final ? "👑" : "🥇", bg: "linear-gradient(180deg,#f3d778,#c79d2c)" },
+    { rank: 3, h: 70, medal: "🥉", bg: "linear-gradient(180deg,#e8b98a,#b7783f)" },
+  ];
+  return (
+    <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end" role="list" aria-label="Podium">
+      {slots.map((s) => {
+        const ps = podium.filter((p) => p.rank === s.rank);
+        return (
+          <div key={s.rank} className="min-w-0 flex flex-col items-center gap-2" role="listitem">
+            <div className="min-w-0 w-full text-center grid gap-1">
+              {ps.length ? ps.map((p) => (
+                <div key={p.pseudo} className="min-w-0">
+                  <div className={"font-semibold leading-tight " + (s.rank === 1 ? "text-base sm:text-lg" : "text-sm sm:text-base")} style={{ overflowWrap: "anywhere" }}>{p.pseudo}</div>
+                  <div className="text-xs sm:text-sm tnum" style={{ color: "var(--muted)" }}>{fmt(p.score)} pts</div>
+                </div>
+              )) : <div className="text-sm" style={{ color: "var(--muted)" }}>—</div>}
+            </div>
+            <div className="w-full rounded-t-lg flex flex-col items-center justify-start pt-2 gap-1" style={{ height: s.h, background: s.bg, boxShadow: "inset 0 1px 0 rgba(255,255,255,.6), 0 6px 14px rgba(15,23,42,.18)" }}>
+              <span className="text-2xl sm:text-3xl" aria-hidden="true">{s.medal}</span>
+              <span className="font-display text-2xl sm:text-3xl font-bold" style={{ color: "var(--navy)" }}>{s.rank}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+function Board({ session, mine, onClose, onCopy, onCelebrate }) {
+  const [st, setSt] = useState({ loading: true, error: null, podium: [], me: null, total: 0, settings: null });
+  const load = useCallback(async () => {
+    setSt((s) => ({ ...s, loading: true, error: null }));
+    try {
+      const r = await api.call({ action: "board", pseudo: session.pseudo, pin: session.pin });
+      setSt({ loading: false, error: null, podium: r.podium || [], me: r.me, total: r.total || 0, settings: r.settings || null });
+      if (r.settings && r.settings.final && onCelebrate) onCelebrate();
+    } catch (e) { setSt((s) => ({ ...s, loading: false, error: e.message })); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const final = !!(st.settings && st.settings.final);
+  const winners = st.podium.filter((p) => p.rank === 1);
+  const me = st.me;
+  const iWon = final && me && me.rank === 1;
+  const shareText = `🎄 Avent Droit Social (${session.pseudo}) : ${mine.law}/24 en Droit, ${mine.art}/24 en Citations – ${fmt(mine.score)} pts${me ? ` – ${rankLabel(me.rank)} sur ${st.total}` : ""} !`;
+  return (
+    <Modal onClose={onClose} label={final ? "Le gagnant" : "Le podium"} wide>
+      <SheetHead eyebrow={final ? "Résultats officiels" : "Podium provisoire · mis à jour à chaque réponse"} title={final ? "Le gagnant de l'Avent" : "Le podium"} onClose={onClose} />
+      <div className="px-5 sm:px-7 py-6 grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <section className="min-w-0 grid gap-5 content-start">
+          {st.loading && <p className="text-sm" style={{ color: "var(--muted)" }}>Chargement du podium…</p>}
+          {st.error && <div className="grid gap-2"><p className="text-sm font-semibold" style={{ color: "var(--bordeaux)" }}>{st.error}</p><button className="btn-line justify-self-start" onClick={load}>Réessayer</button></div>}
+          {!st.loading && !st.error && (<>
+            {final && winners.length > 0 && (
+              <div className="rounded-xl p-5 text-center" style={{ background: "var(--navy)", color: "#f3ead0", boxShadow: "inset 0 0 0 1px rgba(212,175,55,.55)" }}>
+                <div className="text-4xl" aria-hidden="true">🏆</div>
+                <div className="eyebrow mt-1" style={{ color: "var(--gold)" }}>{winners.length > 1 ? "Les gagnants, ex æquo" : "Le gagnant"}</div>
+                <div className="font-display text-3xl sm:text-4xl font-bold mt-1" style={{ color: "var(--gold)" }}>{namesOf(winners)}</div>
+                <div className="text-sm mt-1 tnum" style={{ color: "#c9d1e0" }}>{fmt(winners[0].score)} pts · Droit {winners[0].law}/24 · Citations {winners[0].art}/24</div>
+              </div>
+            )}
+            {st.podium.length === 0
+              ? <p className="rounded-xl p-4 text-sm" style={{ background: "var(--vellum)", color: "var(--muted)" }}>Le podium se remplira dès les premières bonnes réponses.</p>
+              : <Podium podium={st.podium} final={final} />}
+            <p className="text-xs" style={{ color: "var(--muted)" }}>{st.total} participant{st.total > 1 ? "s" : ""}. Seul le podium est public : chacun voit en plus sa propre position.</p>
+            <button className="text-sm underline underline-offset-4 justify-self-start" style={{ color: "var(--muted)" }} onClick={load}>Actualiser</button>
+          </>)}
+        </section>
+        <section className="min-w-0 grid gap-4 content-start">
+          <div className="rounded-xl p-5" style={{ background: iWon ? "linear-gradient(160deg,#3a2a05,var(--navy))" : "var(--navy)", color: "#eef2f8" }}>
+            <div className="eyebrow" style={{ color: "var(--gold)" }}>{iWon ? "Bravo, vous avez gagné !" : "Votre position"}</div>
+            <div className="font-display text-5xl font-bold tnum mt-1" style={{ color: "var(--gold)" }}>{me ? rankLabel(me.rank) : "—"}<span className="text-xl" style={{ color: "#c9d1e0" }}>{me ? ` sur ${st.total}` : ""}</span></div>
+            <div className="grid grid-cols-3 gap-2 mt-4 text-sm">
+              <div className="rounded-lg p-3" style={{ background: "rgba(255,255,255,.06)" }}><div style={{ color: "#aab4c8" }}>Score</div><div className="font-display text-xl font-bold tnum">{fmt(mine.score)}</div></div>
+              <div className="rounded-lg p-3" style={{ background: "rgba(255,255,255,.06)" }}><div style={{ color: "#aab4c8" }}>Droit</div><div className="font-display text-xl font-bold tnum">{mine.law}/24</div></div>
+              <div className="rounded-lg p-3" style={{ background: "rgba(255,255,255,.06)" }}><div style={{ color: "#aab4c8" }}>Citations</div><div className="font-display text-xl font-bold tnum">{mine.art}/24</div></div>
+            </div>
+            <button className="btn-gold w-full mt-4" onClick={() => onCopy(shareText, "Bilan copié : collez-le dans votre groupe.")}>Partager mon bilan</button>
+            <p className="text-xs mt-3" style={{ color: "#aab4c8" }}>{shareText}</p>
+          </div>
+        </section>
+      </div>
+    </Modal>
+  );
+}
+
+/* ============================================================
+   12. APPLICATION
+   ============================================================ */
+function App() {
+  const session0 = useMemo(() => store.get(K_SESSION, null), []);
+  const [session, setSession] = useState(session0);
+  const [connecting, setConnecting] = useState(!!session0);
+  const [authError, setAuthError] = useState(null);
+  const [progress, setProgress] = useState({});
+  const [settings, setSettings] = useState({ testMode: false, maxPlayers: 30, final: false, players: 0 });
+  const [demo, setDemo] = useState(false);
+  const [openDay, setOpenDay] = useState(null);
+  const [opening, setOpening] = useState(null);
+  const [showLb, setShowLb] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [fallback, setFallback] = useState(null);
+  const [sparkOn, setSparkOn] = useState(() => store.get("avent-ds-sparkles", true));
+  const [musicOn, setMusicOn] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [burst, setBurst] = useState({ n: 0, big: false });
+  const finalShown = useRef(!!store.get("avent-ds-final-shown", false));
+  const toastT = useRef(null);
+  const flash = (t) => { setToast(t); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(null), 3200); };
+  const days = DEFAULT_DAYS;
+
+  const applyAuth = (res, pin) => {
+    const s = { pseudo: res.pseudo, pin }; setSession(s); store.set(K_SESSION, s);
+    setProgress(res.progress || {}); if (res.settings) setSettings(res.settings); setAuthError(null);
+  };
+  useEffect(() => {
+    if (!session0) return;
+    api.call({ action: "login", pseudo: session0.pseudo, pin: session0.pin })
+      .then((res) => applyAuth(res, session0.pin))
+      .catch((e) => { setSession(null); store.del(K_SESSION); setAuthError(e.message); })
+      .finally(() => setConnecting(false));
+  }, []);
+  useEffect(() => { if (!settings.testMode) setDemo(false); }, [settings.testMode]);
+  useEffect(() => {
+    if (!settings.final || store.get("avent-ds-winner-seen", false)) return;
+    store.set("avent-ds-winner-seen", true); setTimeout(() => setShowLb(true), 600);
+  }, [settings.final]);
+
+  const mine = useMemo(() => tally(progress), [progress]);
+  const today = todayDay();
+  const dateLevel = (() => { const n = new Date(); if (n.getMonth() === 11) return Math.min(24, n.getDate()); if (n.getMonth() === 0) return 24; return 0; })();
+  const ambiance = demo && preview != null ? preview : demo ? Math.max(dateLevel, mine.days) : dateLevel;
+  useEffect(() => { Music.setLevel(ambiance); }, [ambiance]);
+  useEffect(() => () => Music.stop(), []);
+  const toggleMusic = () => {
+    if (musicOn) { Music.stop(); setMusicOn(false); return; }
+    if (Music.start(ambiance)) { setMusicOn(true); flash(ambiance >= 16 ? "Musique : orchestre complet, Noël approche !" : ambiance >= 8 ? "Musique : les basses ont rejoint les cloches." : "Musique : quelques cloches pour commencer l'Avent."); }
+    else flash("Votre navigateur ne permet pas de jouer la musique.");
+  };
+  const allDone = mine.days === 24;
+  const openCount = Array.from({ length: 24 }, (_, i) => i + 1).filter((d) => isUnlocked(d, demo)).length;
+
+  const copy = (text, okMsg) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => flash(okMsg), () => setFallback(text));
+      else setFallback(text);
+    } catch (e) { setFallback(text); }
+  };
+  const onOpen = (d, ok) => {
+    if (!ok) { flash(`La case ${d} s'ouvrira le ${d} décembre.`); return; }
+    if (progress[d] && progress[d].art) { setOpenDay(d); return; }
+    setOpening(d); setTimeout(() => { setOpenDay(d); setOpening(null); }, 650);
+  };
+  const onAnswer = async (d, part, choice) => {
+    try {
+      const res = await api.call({ action: "answer", pseudo: session.pseudo, pin: session.pin, day: d, part, choice });
+      setProgress(res.progress || {}); if (res.settings) setSettings(res.settings);
+      if (part === "art") setBurst((b) => ({ n: b.n + 1, big: d === 24 }));
+    } catch (e) { flash(e.message + (settings.final ? "" : " Votre réponse n'a pas été enregistrée : sélectionnez-la à nouveau.")); }
+  };
+  const closeDay = () => {
+    setOpenDay(null);
+    if (tally(progress).days === 24 && !finalShown.current) { finalShown.current = true; store.set("avent-ds-final-shown", true); setTimeout(() => setShowLb(true), 300); }
+  };
+  const logout = () => { Music.stop(); setMusicOn(false); store.del(K_SESSION); setSession(null); setProgress({}); };
+
+  if (connecting) return <div className="min-h-screen grid place-items-center robe"><p className="font-display text-2xl">Connexion au calendrier…</p></div>;
+  if (!session) return <Welcome onAuth={applyAuth} initialError={authError} />;
+
+  const pct = Math.round((mine.score / 3600) * 100);
+  const until = daysUntilDec1();
+  const beforeSeason = !demo && openCount === 0;
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Sparkles level={ambiance} on={sparkOn} burst={burst} dim={!!(openDay || showLb)} />
+      <header className="robe">
+        <div className="gutter max-w-6xl mx-auto py-3 flex flex-wrap items-center gap-2">
+          <span className="text-sm muted">Joueur :</span>
+          <span className="text-sm font-semibold" style={{ color: "#f1e3b3" }}>{session.pseudo}</span>
+          <div className="flex-1" />
+          <button className="btn-ghost" aria-pressed={musicOn} onClick={toggleMusic} title="La musique s'enrichit à l'approche du 24 décembre">{musicOn ? "🔔 Musique activée" : "🎵 Musique"}</button>
+          <button className="btn-ghost" aria-pressed={sparkOn} onClick={() => { const v = !sparkOn; setSparkOn(v); store.set("avent-ds-sparkles", v); }} title="Les paillettes se multiplient à l'approche du 24 décembre">✨ Paillettes</button>
+          {settings.testMode && <button className="btn-ghost" aria-pressed={demo} onClick={() => { setDemo(!demo); flash(!demo ? "Mode test : les 24 cases sont ouvertes." : "Mode test désactivé."); }}>{demo ? "Mode test activé" : "Mode test (tout ouvrir)"}</button>}
+        </div>
+        <div className="gutter max-w-6xl mx-auto pb-7 pt-3 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] items-end">
+          <div className="min-w-0">
+            <div className="eyebrow" style={{ color: "var(--gold)" }}>Décembre · Code du travail &amp; grandes citations</div>
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold leading-[1.05] mt-1">Calendrier de l'Avent <span style={{ color: "var(--gold)" }}>du Droit Social</span></h1>
+            <p className="muted mt-2 max-w-2xl">Ouvrez la case du jour : une question de droit du travail à 100 points, puis une citation dont il faut retrouver l'auteur pour 50 points bonus.</p>
+          </div>
+          <div className="rounded-xl p-4 min-w-0 md:w-[22rem]" style={{ background: "rgba(255,255,255,.05)", border: "1px solid rgba(212,175,55,.35)" }}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-display text-4xl font-bold tnum" style={{ color: "var(--gold)" }}>{fmt(mine.score)}</span>
+              <span className="text-sm muted tnum">/ 3 600 pts</span>
+            </div>
+            <div className="bar mt-2" aria-label={`Progression ${pct} %`}><span style={{ width: pct + "%" }} /></div>
+            <div className="flex justify-between text-sm mt-2 tnum" style={{ color: "#d5dbe7" }}>
+              <span>⚖️ Droit {mine.law}/24</span><span>💬 Citations {mine.art}/24</span><span>{mine.days}/24 cases</span>
+            </div>
+            <button className="btn-gold w-full mt-3 text-sm" onClick={() => setShowLb(true)}>{settings.final ? "🏆 Voir le gagnant" : "Voir le podium"}</button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 w-full">
+        <div className="gutter max-w-6xl mx-auto py-7 grid gap-5">
+          {settings.final && (
+            <div className="rounded-xl p-4 flex flex-wrap items-center gap-3" style={{ background: "var(--navy)", color: "#f3ead0", boxShadow: "inset 0 0 0 1px rgba(212,175,55,.55)" }}>
+              <span className="font-display text-xl font-semibold flex-1 min-w-0">🏆 Le calendrier est terminé : le gagnant est connu !</span>
+              <button className="btn-gold" onClick={() => setShowLb(true)}>Découvrir le podium</button>
+            </div>
+          )}
+          {settings.testMode && (
+            <div className="rounded-xl p-3 border text-sm" style={{ background: "#fff7e0", borderColor: "#e8d6a0" }}>
+              <strong>Mode test activé par l'organisateur.</strong> Les réponses données maintenant seront effacées avant l'ouverture officielle.
+            </div>
+          )}
+          {demo && (
+            <div className="rounded-xl p-3 flex flex-wrap items-center gap-3 border text-sm" style={{ background: "#fff", borderColor: "var(--line)" }}>
+              <label htmlFor="amb" className="font-semibold">Aperçu de l'ambiance</label>
+              <input id="amb" type="range" min="0" max="24" step="1" value={ambiance} onChange={(e) => setPreview(+e.target.value)} className="flex-1 min-w-[8rem]" style={{ accentColor: "var(--gold-ink)" }} />
+              <span className="tnum font-semibold" style={{ minWidth: "8.5rem" }}>{ambiance === 0 ? "avant le 1er décembre" : `comme le ${ambiance} décembre`}</span>
+            </div>
+          )}
+          {beforeSeason && (
+            <div className="rounded-xl p-4 flex flex-wrap items-center gap-3 border" style={{ background: "#fffaf0", borderColor: "#e8d6a0" }}>
+              <span className="font-display text-xl font-semibold">Ouverture de la première case le 1<sup>er</sup> décembre{until > 0 ? ` · dans ${until} jour${until > 1 ? "s" : ""}` : ""}.</span>
+            </div>
+          )}
+          {allDone && (
+            <div className="rounded-xl p-5 flex flex-wrap items-center gap-4" style={{ background: "var(--bordeaux)", color: "#fbeeee" }}>
+              <div className="min-w-0 flex-1">
+                <div className="eyebrow" style={{ color: "var(--gold)" }}>Calendrier terminé</div>
+                <div className="font-display text-2xl font-semibold">Bravo {session.pseudo} : {mine.law}/24 en Droit, {mine.art}/24 en Citations, {fmt(mine.score)} pts.</div>
+              </div>
+              <button className="btn-gold" onClick={() => setShowLb(true)}>{settings.final ? "Voir le gagnant" : "Voir le podium"}</button>
+            </div>
+          )}
+          <div className="clip-x py-1">
+            <div className="grid-doors">
+              {days.map((cfg, i) => {
+                const d = i + 1;
+                return <Door key={d} day={d} cfg={cfg} unlocked={isUnlocked(d, demo)} today={today === d} rec={progress[d]} opening={opening === d} onOpen={onOpen} />;
+              })}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm items-center" style={{ color: "var(--muted)" }}>
+            <span>Une case ouverte reste consultable, mais chaque réponse est définitive. Les cases passées peuvent être rattrapées.</span>
+            <span className="flex-1" />
+            <button className="underline underline-offset-4" onClick={logout}>Se déconnecter</button>
+          </div>
+        </div>
+      </main>
+
+      <footer className="gutter max-w-6xl mx-auto w-full pb-8 text-xs" style={{ color: "var(--muted)" }}>
+        Seuls votre pseudo et vos réponses sont enregistrés. Le podium est public ; votre position n'est visible que par vous. Questions tirées de l'actualité jurisprudentielle 2025-2026, à visée pédagogique.
+        {api.local && " Mode local : la page n'est pas reliée au classement en ligne."}
+      </footer>
+
+      {openDay && <DayModal key={openDay} day={openDay} cfg={days[openDay - 1]} rec={progress[openDay]} onAnswer={onAnswer} onClose={closeDay}
+        isFinal={openDay === 24 || mine.days === 24} onLeaderboard={() => { setOpenDay(null); setShowLb(true); }} />}
+      {showLb && <Board session={session} mine={mine} onClose={() => setShowLb(false)} onCopy={copy} onCelebrate={() => setBurst((b) => ({ n: b.n + 1, big: true }))} />}
+      {fallback && (
+        <Modal onClose={() => setFallback(null)} label="Copier le texte">
+          <SheetHead eyebrow="Copie manuelle" title="Sélectionnez puis copiez" onClose={() => setFallback(null)} />
+          <div className="px-5 py-5 grid gap-2">
+            <p className="text-sm" style={{ color: "var(--muted)" }}>Votre navigateur bloque la copie automatique. Le texte est sélectionné : utilisez Ctrl+C (ou ⌘+C).</p>
+            <textarea readOnly autoFocus onFocus={(e) => e.target.select()} className="font-mono text-xs w-full rounded-lg border p-2" style={{ borderColor: "var(--line)", height: "8rem" }} value={fallback} />
+          </div>
+        </Modal>
+      )}
+      {toast && <div className="toast" role="status">{toast}</div>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
