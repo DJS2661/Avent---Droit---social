@@ -99,6 +99,17 @@ h1, h2, h3 { text-wrap: balance; }
 .opt .letter { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; background: var(--navy); color: var(--gold); }
 .opt.good .letter { background: var(--ok); color: #fff; }
 .opt.bad .letter { background: var(--bordeaux); color: #fff; }
+.btn-gold.is-sending { position: relative; overflow: hidden; cursor: wait; filter: none; opacity: 1; }
+.btn-gold.is-sending::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.7) 50%, transparent 80%); transform: translateX(-100%); animation: shine 1s ease-in-out infinite; }
+@keyframes shine { to { transform: translateX(100%); } }
+.spin { display: inline-block; width: 1em; height: 1em; border: 2px solid rgba(15,23,42,.25); border-top-color: var(--navy); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: .5em; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.opt.locked { border-color: var(--gold-ink); background: #fff8e1; box-shadow: 0 0 0 2px rgba(212,175,55,.5) inset; animation: lockpulse 1s ease-in-out infinite; }
+.opt.locked .letter { background: var(--gold); color: var(--navy); }
+@keyframes lockpulse { 50% { box-shadow: 0 0 0 5px rgba(212,175,55,.3) inset; } }
+.opt.dimmed { opacity: .5; }
+.reveal { animation: reveal .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 .verdict { border-radius: 12px; padding: .9rem 1rem; border: 1px solid; }
 .verdict.good { background: var(--ok-bg); border-color: #9ccaa9; }
 .verdict.bad { background: var(--ko-bg); border-color: #dfa9a9; }
@@ -503,7 +514,26 @@ function DayModal({ day, cfg, rec, onAnswer, onClose, onLeaderboard, isFinal }) 
   const [step, setStep] = useState(rec && rec.law ? "art" : "law");
   const [sel, setSel] = useState(null);
   const [hint, setHint] = useState(false);
-  const law = rec && rec.law, art = rec && rec.art;
+  const [pending, setPending] = useState(null);
+  const [minDone, setMinDone] = useState(true);
+  // Pendant la validation, la réponse choisie est verrouillée et le résultat n'apparaît qu'après l'animation.
+  const law = pending === "law" ? null : rec && rec.law, art = pending === "art" ? null : rec && rec.art;
+  useEffect(() => {
+    if (pending && minDone && rec && rec[pending]) { setPending(null); setSel(null); }
+  }, [pending, minDone, rec]);
+  const validate = (part, good) => {
+    if (sel === null || pending) return;
+    setPending(part); setMinDone(false); setTimeout(() => setMinDone(true), 900);
+    Promise.resolve(onAnswer(day, part, sel, sel === good)).then((ok) => { if (ok === false) setPending(null); }, () => setPending(null));
+  };
+  const ValidateBtn = ({ part, good }) => (
+    <div className="mt-5 flex justify-end">
+      <button className={"btn-gold" + (pending === part ? " is-sending" : "")} disabled={sel === null || !!pending} aria-busy={pending === part}
+        onClick={() => validate(part, good)}>
+        {pending === part ? <><span className="spin" aria-hidden="true" />Validation en cours…</> : "Valider ma réponse"}
+      </button>
+    </div>
+  );
   const dayPts = (law && law.correct ? 100 : 0) + (art && art.correct ? 50 : 0);
   const q = cfg.quote;
 
@@ -511,10 +541,11 @@ function DayModal({ day, cfg, rec, onAnswer, onClose, onLeaderboard, isFinal }) 
     <div className="grid gap-2.5 mt-4">
       {options.map((o, i) => {
         let cls = "opt";
-        if (answered) { if (i === answer) cls += " good"; else if (i === answered.choice) cls += " bad"; }
+        if (answered) { cls += " reveal"; if (i === answer) cls += " good"; else if (i === answered.choice) cls += " bad"; }
+        else if (pending) cls += sel === i ? " locked" : " dimmed";
         else if (sel === i) cls += " sel";
         return (
-          <button key={i} type="button" className={cls} disabled={!!answered} onClick={() => setSel(i)} aria-pressed={sel === i}>
+          <button key={i} type="button" className={cls} disabled={!!answered || !!pending} onClick={() => setSel(i)} aria-pressed={sel === i}>
             <span className="letter">{LETTERS[i]}</span><span className="pt-0.5 min-w-0">{o}</span>
           </button>
         );
@@ -531,13 +562,9 @@ function DayModal({ day, cfg, rec, onAnswer, onClose, onLeaderboard, isFinal }) 
           <div>
             <p className="text-lg sm:text-xl font-semibold leading-snug">{cfg.question}</p>
             <Options options={cfg.options} answered={law} answer={cfg.answer} />
-            {!law && (
-              <div className="mt-5 flex justify-end">
-                <button className="btn-gold" disabled={sel === null} onClick={() => { onAnswer(day, "law", sel, sel === cfg.answer); setSel(null); }}>Valider ma réponse</button>
-              </div>
-            )}
+            {!law && <ValidateBtn part="law" good={cfg.answer} />}
             {law && (
-              <div className="mt-5 grid gap-4">
+              <div className="mt-5 grid gap-4 reveal">
                 <div className={"verdict " + (law.correct ? "good" : "bad")}>
                   <div className="font-display text-xl font-semibold" style={{ color: law.correct ? "var(--ok)" : "var(--bordeaux)" }}>
                     {law.correct ? "Bonne réponse : +100 pts" : `Raté. La bonne réponse était ${LETTERS[cfg.answer]}.`}
@@ -560,20 +587,16 @@ function DayModal({ day, cfg, rec, onAnswer, onClose, onLeaderboard, isFinal }) 
               <figcaption className="quote-sign">{art ? q.author : "Auteur à identifier"}</figcaption>
             </figure>
             <p className="text-lg sm:text-xl font-semibold leading-snug mt-6">{q.bonusQuestion}</p>
-            {!art && q.hint && (
+            {!art && !pending && q.hint && (
               <div className="mt-2">
                 {hint ? <p className="text-sm italic rounded-lg p-3" style={{ background: "#fbf7ea", border: "1px solid #e4d6a6" }}>Indice : {q.hint}</p>
                   : <button className="text-sm font-semibold underline underline-offset-4" style={{ color: "var(--gold-ink)" }} onClick={() => setHint(true)}>Afficher l'indice (sans pénalité)</button>}
               </div>
             )}
             <Options options={q.bonusOptions} answered={art} answer={q.bonusAnswer} />
-            {!art && (
-              <div className="mt-5 flex justify-end">
-                <button className="btn-gold" disabled={sel === null} onClick={() => { onAnswer(day, "art", sel, sel === q.bonusAnswer); setSel(null); }}>Valider ma réponse</button>
-              </div>
-            )}
+            {!art && <ValidateBtn part="art" good={q.bonusAnswer} />}
             {art && (
-              <div className="mt-6 grid gap-4">
+              <div className="mt-6 grid gap-4 reveal">
                 <div className="cartel p-4 sm:p-5">
                   <div className="eyebrow" style={{ color: "var(--gold-ink)" }}>{art.correct ? "Bien vu : +50 pts" : `Raté. La bonne réponse était ${LETTERS[q.bonusAnswer]}.`}</div>
                   <div className="font-display text-2xl sm:text-3xl font-semibold leading-tight mt-1">{q.author}</div>
@@ -880,7 +903,8 @@ function App() {
       const res = await api.call({ action: "answer", pseudo: session.pseudo, pin: session.pin, day: d, part, choice });
       setProgress(res.progress || {}); if (res.settings) setSettings(res.settings);
       if (part === "art") setBurst((b) => ({ n: b.n + 1, big: d === 24 }));
-    } catch (e) { flash(e.message + (settings.final ? "" : " Votre réponse n'a pas été enregistrée : sélectionnez-la à nouveau.")); }
+      return true;
+    } catch (e) { flash(e.message + (settings.final ? "" : " Votre réponse n'a pas été enregistrée : validez-la à nouveau.")); return false; }
   };
   const closeDay = () => {
     setOpenDay(null);
