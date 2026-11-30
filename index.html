@@ -798,7 +798,8 @@ function Board({ session, mine, onClose, onCopy, onCelebrate }) {
   const winners = st.podium.filter((p) => p.rank === 1);
   const me = st.me;
   const iWon = final && me && me.rank === 1;
-  const shareText = `🎄 Avent Droit Social (${session.pseudo}) : ${mine.law}/24 en Droit, ${mine.art}/24 en Citations – ${fmt(mine.score)} pts${me ? ` – ${rankLabel(me.rank)} sur ${st.total}` : ""} !`;
+  const hc = !!(me && me.horsClassement);
+  const shareText = `🎄 Avent Droit Social (${session.pseudo}) : ${mine.law}/24 en Droit, ${mine.art}/24 en Citations – ${fmt(mine.score)} pts${me && !hc ? ` – ${rankLabel(me.rank)} sur ${st.total}` : ""} !`;
   return (
     <Modal onClose={onClose} label={final ? "Le gagnant" : "Le podium"} wide>
       <SheetHead eyebrow={final ? "Résultats officiels" : "Podium provisoire · mis à jour à chaque réponse"} title={final ? "Le gagnant de l'Avent" : "Le podium"} onClose={onClose} />
@@ -825,7 +826,9 @@ function Board({ session, mine, onClose, onCopy, onCelebrate }) {
         <section className="min-w-0 grid gap-4 content-start">
           <div className="rounded-xl p-5" style={{ background: iWon ? "linear-gradient(160deg,#3a2a05,var(--navy))" : "var(--navy)", color: "#eef2f8" }}>
             <div className="eyebrow" style={{ color: "var(--gold)" }}>{iWon ? "Bravo, vous avez gagné !" : "Votre position"}</div>
-            <div className="font-display text-5xl font-bold tnum mt-1" style={{ color: "var(--gold)" }}>{me ? rankLabel(me.rank) : "—"}<span className="text-xl" style={{ color: "#c9d1e0" }}>{me ? ` sur ${st.total}` : ""}</span></div>
+            {hc ? <div className="font-display text-3xl font-bold mt-1" style={{ color: "var(--gold)" }}>Hors classement</div>
+              : <div className="font-display text-5xl font-bold tnum mt-1" style={{ color: "var(--gold)" }}>{me ? rankLabel(me.rank) : "—"}<span className="text-xl" style={{ color: "#c9d1e0" }}>{me ? ` sur ${st.total}` : ""}</span></div>}
+            {hc && <p className="text-sm mt-1" style={{ color: "#c9d1e0" }}>Vous jouez en invité : vos scores comptent pour vous, sans apparaître sur le podium.</p>}
             <div className="grid grid-cols-3 gap-2 mt-4 text-sm">
               <div className="rounded-lg p-3" style={{ background: "rgba(255,255,255,.06)" }}><div style={{ color: "#aab4c8" }}>Score</div><div className="font-display text-xl font-bold tnum">{fmt(mine.score)}</div></div>
               <div className="rounded-lg p-3" style={{ background: "rgba(255,255,255,.06)" }}><div style={{ color: "#aab4c8" }}>Droit</div><div className="font-display text-xl font-bold tnum">{mine.law}/24</div></div>
