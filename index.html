@@ -172,80 +172,7 @@ const { useState, useEffect, useRef, useMemo, useCallback } = React;
 /* ============================================================
    1. CONTENU PAR DÉFAUT : 24 questions de droit social + 24 citations
    ============================================================ */
-const DEFAULT_DAYS = [
-  { theme: "Carte professionnelle CNAPS", question: "Le CNAPS refuse de renouveler la carte professionnelle d'un agent de sécurité, qui forme un recours. L'employeur peut-il rompre le contrat sans attendre l'issue de ce recours ?", options: ["Non, il doit attendre la décision sur le recours administratif", "Oui : sans carte valide au jour de la rupture, le contrat est rompu de plein droit", "Seulement après une mise à pied conservatoire de 3 mois"], answer: 1,
-    explanation: "L'exercice d'une activité privée de sécurité suppose une carte professionnelle délivrée par le CNAPS. Sans carte valide ni récépissé de renouvellement, l'agent est dans l'impossibilité légale de travailler. Le licenciement est justifié, même si le salarié obtient ensuite une nouvelle carte grâce à son recours. La solution vaut aussi pour les formateurs APS sans carte.", article: "Cass. soc., 7 janv. 2026, n° 24-15.367 ; CSI, art. L612-20 · Newsletter février 2026",
-    quote: {"text": "Une hirondelle ne fait pas le printemps.", "author": "Aristote", "source": "Éthique à Nicomaque, livre I, chap. 6", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Socrate", "Aristote", "Spinoza"], "bonusAnswer": 1} },
-  { theme: "Durée des arrêts maladie", question: "Depuis le 1er septembre 2026, quelle durée maximale un médecin peut-il en principe prescrire pour un premier arrêt de travail pour maladie ?", options: ["31 jours", "15 jours", "62 jours"], answer: 0,
-    explanation: "En application de la LFSS 2026, un premier arrêt ne peut en principe dépasser 31 jours, et une prolongation 62 jours. Ces plafonds visent les médecins, les chirurgiens-dentistes et les sages-femmes. Le salarié peut rester arrêté plus longtemps avec une nouvelle prescription ou prolongation.", article: "Décret n° 2026-498 du 12 juin 2026 ; CSS, art. R162-1-7-1 · Newsletters février 2026 et juin 2026",
-    quote: {"text": "Les cons, ça ose tout. C'est même à ça qu'on les reconnaît.", "author": "Michel Audiard", "source": "Les Tontons flingueurs (1963), réplique de Fernand Naudin (Lino Ventura)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Coluche", "Albert Camus", "Michel Audiard"], "bonusAnswer": 2} },
-  { theme: "Humour et faute grave", question: "Un directeur commercial apprécié de ses équipes tient de façon répétée des propos sexistes, racistes et homophobes « pour rire ». Que décide la Cour de cassation ?", options: ["Le ton humoristique exclut toute faute", "Faute simple : son ancienneté ( 7 ans) et le soutien de ses collègues atténuent la gravité des faits", "Faute grave : il manque à son obligation de prendre soin de la santé de ses collègues"], answer: 2,
-    explanation: "Visa de L 4122-1 « Tout salarié doit prendre soin de sa santé et sa sécurité, ainsi que celle de ses collègues (…) ». Même humoristiques, des propos dégradants et répétés qui ont heurté certains salariés portent atteinte à leur santé psychique. Ils rendent impossible le maintien du directeur dans l'entreprise.", article: "Cass. soc., 5 nov. 2025, n° 24-11.048 ; C. trav., art. L4122-1 · Newsletter janvier 2026",
-    quote: {"text": "Ne pas railler, ne pas déplorer, ne pas détester, mais comprendre.", "author": "Spinoza", "source": "Traité politique, chap. I, § 4 (1677)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Spinoza", "Aristote", "Jean Racine"], "bonusAnswer": 0} },
-  { theme: "Préjudice automatique", question: "L'employeur n'applique pas les préconisations individuelles d'aménagement de poste émises par le médecin du travail. Le salarié doit-il prouver un préjudice pour être indemnisé ?", options: ["Oui, il doit toujours prouver le préjudice subi", "Non : le seul non-respect des préconisations ouvre droit à réparation", "Seulement si le médecin du travail constate une aggravation de son état"], answer: 1,
-    explanation: "Revirement de septembre 2026 : le non-respect des préconisations individuelles du médecin du travail « engendre inévitablement » une atteinte à la santé du salarié et ouvre droit à réparation sans preuve d'un préjudice. Depuis 2016, la réparation automatique restait limitée à quelques cas, comme le dépassement de la durée maximale hebdomadaire ou le fait de faire travailler un salarié en arrêt maladie. À l'inverse, la CJUE admet d'exiger la preuve d'un préjudice pour un simple défaut de suivi médical.", article: "Cass. soc., 9 sept. 2026, n° 25-11.901 ; Cass. soc., 16 sept. 2026, n° 25-12.793 ; C. trav., art. L4624-6 · Newsletter septembre 2026",
-    quote: {"text": "Dites-moi de quoi vous avez besoin, je vous dirai comment vous en passer.", "author": "Coluche", "source": "Attribuée à Coluche, issue de ses spectacles", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Michel Audiard", "Coluche", "Socrate"], "bonusAnswer": 1} },
-  { theme: "Télétravail et domicile", question: "Le médecin du travail préconise du télétravail. La salariée refuse que l'employeur visite son domicile. L'employeur peut-il refuser le télétravail pour ce motif ?", options: ["Oui, l'employeur doit d'abord vérifier la conformité du domicile", "Non : sauf à les contester, l'employeur doit respecter les préconisations du médecin du travail", "Oui, si l'accord de télétravail le prévoit"], answer: 1,
-    explanation: "La Cour de cassation casse l'arrêt de la cour d'appel. Elle rappelle que la salariée peut refuser l'accès à son domicile au nom du respect de sa vie privée. Ce refus ne justifie pas l'abandon du télétravail préconisé par le médecin du travail. En l'absence de contestation de cet avis devant le conseil de prud'hommes dans le délai légal (15 j), l'employeur doit en tenir compte. À défaut, il manque à son obligation de sécurité", article: "Cass. soc., 13 nov. 2025, n° 24-14.322 ; C. trav., art. L4624-3 et L4624-7 · Newsletter janvier 2026",
-    quote: {"text": "Ah ! je l’ai trop aimé pour ne le point haïr !", "author": "Jean Racine", "source": "Andromaque (1667), acte II, scène 1", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Albert Camus", "Coluche", "Jean Racine"], "bonusAnswer": 2} },
-  { theme: "CDD de remplacement", question: "Un salarié en CDD sans terme précis remplace un collègue absent, qui est licencié. L'employeur n'en informe pas le remplaçant, en arrêt pour accident du travail depuis plus de deux ans. Quelle conséquence ?", options: ["Le CDD prend fin automatiquement, sans autre formalité", "Le CDD est suspendu jusqu'au retour du remplaçant", "Le CDD devient un CDI"], answer: 2,
-    explanation: "L'employeur doit prouver l'événement qui met fin au CDD et sa date, et en informer le remplaçant, même en arrêt de travail. Sans notification ni documents de fin de contrat, la relation s'est poursuivie après le terme : le CDD devient un CDI.", article: "Cass. soc., 13 nov. 2025, n° 24-14.259 ; C. trav., art. L1243-11 · Newsletter janvier 2026",
-    quote: {"text": "Mal nommer les choses, c'est ajouter au malheur du monde.", "author": "Albert Camus", "source": "« Sur une philosophie de l'expression », revue Poésie 44 (1944)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Albert Camus", "Spinoza", "Socrate"], "bonusAnswer": 0} },
-  { theme: "Dérogation aux plafonds", question: "Un médecin estime que son patient a besoin de 45 jours d'arrêt dès la première prescription. Que peut-il faire ?", options: ["Rien : le plafond de 31 jours est absolu", "Prescrire 45 jours en motivant la nécessité médicale sur la prescription", "Demander l'accord écrit de l'employeur"], answer: 1,
-    explanation: "Le prescripteur peut dépasser le plafond de 31 jours si la situation médicale du patient le justifie. Il doit motiver ce choix sur la prescription, au regard des recommandations de la Haute Autorité de santé le cas échéant. À partir de trois mois de renouvellement, il peut solliciter l'avis du contrôle médical de l'assurance maladie.", article: "LFSS 2026 ; décrets n° 2026-498 et 2026-499 du 12 juin 2026 · Newsletters février 2026 et juin 2026",
-    quote: {"text": "Une vie sans examen ne vaut pas la peine d'être vécue.", "author": "Socrate", "source": "Platon, Apologie de Socrate, 38a", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Socrate", "Albert Camus"], "bonusAnswer": 1} },
-  { theme: "Visite de reprise", question: "Depuis le décret du 12 juin 2026, dans quel cas l'employeur n'a-t-il plus à organiser la visite de reprise ?", options: ["Une visite de pré-reprise a eu lieu dans les 30 jours avant la reprise et n'a conclu à aucun aménagement nécessaire", "L'arrêt de travail a duré moins de 60 jours", "Le salarié a signé une renonciation écrite"], answer: 0,
-    explanation: "La visite de reprise n'est plus obligatoire si la pré-reprise a eu lieu dans les 30 jours précédant la reprise effective et si le médecin du travail n'a jugé nécessaire aucune mesure d'aménagement / transformation du poste ou du temps de travail. Le médecin, l'employeur et le salarié peuvent toujours demander cette visite.", article: "Décret n° 2026-503 du 12 juin 2026 ; C. trav., art. R4624-31 · Newsletter juin 2026",
-    quote: {"text": "Je suis fasciné par l'air. Si on enlevait l'air du ciel, tous les oiseaux tomberaient par terre… et les avions aussi.", "author": "JCVD", "source": "Attribuée à Jean-Claude Van Damme", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Socrate", "Aristote", "JCVD"], "bonusAnswer": 2} },
-  { theme: "Inaptitude et reclassement", question: "Un salarié inapte refuse le poste de reclassement proposé, qu'il juge incompatible avec les préconisations médicales. Le poste n'avait pas été soumis pour avis préalable au médecin du travail. Que doit faire l'employeur ?", options: ["Licencier : une seule proposition de poste suffit", "Proposer une rupture conventionnelle", "Solliciter à nouveau l'avis du médecin du travail"], answer: 2,
-    explanation: "La présomption de reclassement ne joue que si le poste est approprié aux capacités du salarié. En cas de contestation, l'employeur doit à nouveau solliciter l'avis du médecin du travail. À défaut, le licenciement est sans cause réelle et sérieuse.", article: "Cass. soc., 22 oct. 2025, n° 24-14.641 ; C. trav., art. L1226-2-1 · Newsletter janvier 2026",
-    quote: {"text": "Un intellectuel assis va moins loin qu'un con qui marche.", "author": "Michel Audiard", "source": "Un taxi pour Tobrouk (1961)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Michel Audiard", "Coluche", "Jean Racine"], "bonusAnswer": 0} },
-  { theme: "Liberté d'expression", question: "Une assistante écrit au seul dirigeant qu'elle refuse de cautionner ses « méthodes de business frauduleuses ». Licenciée pour faute grave, que juge la Cour de cassation ?", options: ["Le licenciement est nul : ses propos relèvent de sa liberté d'expression", "Faute grave pour dénigrement de l'employeur", "Cause réelle et sérieuse, mais pas faute grave"], answer: 0,
-    explanation: "La Cour met en balance liberté d'expression et intérêts de l'employeur selon le contexte, la teneur des propos, leur impact et leurs conséquences. Ici, le courriel n'était ni injurieux ni menaçant ni diffamatoire, n'était adressé qu'au dirigeant et visait seulement à ne pas devenir complice d'une fraude.", article: "Cass. soc., 28 janv. 2026, n° 24-21.881 · Newsletter février 2026",
-    quote: {"text": "Toutes les choses remarquables sont aussi difficiles que rares.", "author": "Spinoza", "source": "Éthique, partie V, proposition 42, scolie (1677)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Spinoza", "Albert Camus"], "bonusAnswer": 1} },
-  { theme: "CDD transmis en retard", question: "En cas de requalification en CDI, le salarié peut-il cumuler l'indemnité pour transmission tardive et l'indemnité de requalification ?", options: ["Non, l'indemnité de requalification couvre tous les manquements", "Oui, car les deux indemnités ne réparent pas le même préjudice", "Non, la transmission tardive entraîne à elle seule la requalification, sans autre indemnité"], answer: 1,
-    explanation: "Le CDD doit être transmis au salarié dans les 2 jours ouvrables suivant l'embauche. À défaut, le salarié a droit à une indemnité plafonnée à un mois de salaire, mais ce seul retard n'entraîne pas la requalification en CDI. L'indemnité de requalification, elle, est d'au moins un mois de salaire. Pour la première fois, la Cour de cassation juge que les deux indemnités peuvent se cumuler, car elles ne réparent pas le même préjudice.", article: "Cass. soc., 25 mars 2026, n° 23-19.526 ; C. trav., art. L1242-13, L1245-1 et L1245-2 · Newsletter mars 2026",
-    quote: {"text": "Il paraît que la crise rend les riches plus riches et les pauvres plus pauvres. Je ne vois pas en quoi c'est une crise.", "author": "Coluche", "source": "Attribuée à Coluche", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Michel Audiard", "Socrate", "Coluche"], "bonusAnswer": 2} },
-  { theme: "Convocation à l'entretien", question: "Le salarié refuse de signer la décharge de sa convocation à l'entretien préalable, puis s'y présente. La procédure est-elle régulière ?", options: ["Non, une décharge signée est obligatoire", "Non, il fallait le convoquer par lettre recommandée", "Oui, la preuve de la convocation peut être apportée par tout moyen"], answer: 2,
-    explanation: "La lettre recommandée et la remise contre décharge sont prévues par le code du travail. Le salarié ne contestait pas s'être présenté à l'entretien à la date et heure prévues : la procédure est régulière. Recommandation : envoyer la convocation à entretien préalable via PeopleDoc (coffre fort) et par RAR. Soyez vigilants pour les délais !", article: "Cass. soc., 21 janv. 2026, n° 24-16.240 ; C. trav., art. L1232-2 · Newsletter février 2026",
-    quote: {"text": "Pour qui sont ces serpents qui sifflent sur vos têtes ?", "author": "Jean Racine", "source": "Andromaque (1667), acte V, scène 5", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Jean Racine", "Albert Camus", "Aristote"], "bonusAnswer": 0} },
-  { theme: "Indemnités journalières", question: "Depuis la LFSS 2026, à quelle condition un assuré malade perçoit-il des indemnités journalières ?", options: ["Être dans l'incapacité d'occuper son emploi habituel", "Avoir au moins un an d'ancienneté", "Être dans l'incapacité d'exercer une activité professionnelle quelconque"], answer: 2,
-    explanation: "Les indemnités journalières sont versées à l'assuré incapable de continuer ou de reprendre toute activité professionnelle, et plus seulement son emploi habituel. Il ne peut pas en percevoir s'il peut exercer un emploi accessoire ou changer d'emploi. Le prescripteur peut toutefois autoriser une activité non professionnelle compatible, comme le sport ou le bénévolat.", article: "LFSS 2026 · Newsletter février 2026",
-    quote: {"text": "Il faut imaginer Sisyphe heureux.", "author": "Albert Camus", "source": "Le Mythe de Sisyphe (1942)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Spinoza", "Albert Camus", "Socrate"], "bonusAnswer": 1} },
-  { theme: "Inaptitude d'origine professionnelle", question: "La CPAM a refusé de reconnaître l'accident du travail, mais l'employeur savait au moment du licenciement que l'inaptitude avait au moins en partie une origine professionnelle. L'indemnité de préavis et le doublement de l'indemnité de licenciement sont-ils dus ?", options: ["Non, sans reconnaissance par la CPAM", "Oui : la reconnaissance par la CPAM n'est pas une condition", "Seulement après un jugement du pôle social"], answer: 1,
-    explanation: "Les règles protectrices AT/MP s'appliquent dès que l'inaptitude a, au moins partiellement, une origine professionnelle connue de l'employeur au moment du licenciement. Le juge des référés peut même accorder une provision, l'obligation n'étant pas sérieusement contestable.", article: "Cass. soc., 4 févr. 2026, n° 24-21.144 · Newsletter février 2026",
-    quote: {"text": "Nul n'est méchant volontairement.", "author": "Socrate", "source": "Platon, Protagoras, 345d-e", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Spinoza", "Socrate"], "bonusAnswer": 2} },
-  { theme: "Licenciement pendant un arrêt AT/MP", question: "Pendant un arrêt pour maladie professionnelle, l'employeur peut-il licencier pour faute grave en raison de faits commis avant l'arrêt, comme une activité parallèle malgré une clause d'exclusivité ?", options: ["Oui, des manquements antérieurs à l'arrêt peuvent fonder la faute grave", "Non, seuls les manquements à la loyauté commis pendant l'arrêt comptent", "Non, aucun licenciement n'est possible pendant un arrêt AT/MP"], answer: 0,
-    explanation: "Pendant la suspension du contrat pour AT/MP, l'employeur ne peut rompre le contrat que pour faute grave ou impossibilité de le maintenir pour un motif étranger à l'accident ou à la maladie. Il peut invoquer à cette occasion tout manquement contractuel commis avant l'arrêt.", article: "Cass. soc., 21 janv. 2026, n° 24-22.852 ; C. trav., art. L1226-9 · Newsletters février 2026 et juin 2026",
-    quote: {"text": "Nous ne nous affairons qu'en vue d'avoir du loisir.", "author": "Aristote", "source": "Éthique à Nicomaque, livre X, chap. 7", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Coluche", "Albert Camus"], "bonusAnswer": 0} },
-  { theme: "Accident du travail et date de rupture", question: "L'employeur envoie la lettre de licenciement le 31 juillet. Le salarié, victime d'un accident du travail le 30 juillet, ne l'en informe que le 1er août et reçoit la lettre le 3 août. Le licenciement est-il nul ?", options: ["Oui : la lettre a été reçue pendant la suspension du contrat pour accident du travail", "Non : la rupture se situe à l'envoi de la lettre, date à laquelle l'employeur ignorait l'accident", "Oui : l'accident est antérieur à l'envoi de la lettre"], answer: 1,
-    explanation: "La rupture intervient à la date d'envoi de la lettre, et c'est à cette date qu'on apprécie si l'employeur connaissait l'accident. Ici, l'accident était antérieur à l'envoi, mais l'employeur ne l'a appris qu'après. Le licenciement n'est donc pas nul : ses effets sont seulement reportés à la fin de la suspension du contrat. La cour d'appel, qui s'était placée à la date de réception de la lettre, est censurée.", article: "Cass. soc., 3 juin 2026, n° 25-12.335 ; C. trav., art. L1226-9 · Newsletter novembre 2026",
-    quote: {"text": "J'adore l'eau. Dans vingt, trente ans, il n'y en aura plus.", "author": "JCVD", "source": "Jean-Claude Van Damme, entretien télévisé (début des années 2000)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Spinoza", "JCVD", "Jean Racine"], "bonusAnswer": 1} },
-  { theme: "Indemnités journalières AT-MP", question: "Pour les accidents du travail et maladies professionnelles à compter du 1er janvier 2027, pendant combien de temps au maximum les indemnités journalières peuvent-elles être versées ?", options: ["3 ans", "Sans limite de durée", "4 ans"], answer: 2,
-    explanation: "Un décret du 12 juin 2026 fixe une durée maximale de 4 ans, jusque-là non prévue. Le compteur est remis à zéro si la victime reprend le travail pendant au moins un an avant une nouvelle interruption liée au même risque professionnel.", article: "Décret du 12 juin 2026 ; CSS, art. D433-9 · Newsletter juin 2026",
-    quote: {"text": "Quand les types de 130 kilos disent certaines choses, ceux de 60 kilos les écoutent.", "author": "Michel Audiard", "source": "Cent mille dollars au soleil (1964)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Coluche", "Jean Racine", "Michel Audiard"], "bonusAnswer": 2} },
-  { theme: "Harcèlement et prescription", question: "Un salarié conteste son licenciement en invoquant un harcèlement moral. D'où court le délai de prescription ?", options: ["De la date du licenciement", "Du dernier acte de harcèlement allégué", "De son alerte à l'inspection du travail"], answer: 0,
-    explanation: "Pour une action portant sur la rupture du contrat fondée sur le harcèlement, le délai de 5 ans court à compter du licenciement. En revanche, pour réparer un harcèlement subi pendant le contrat, il court à compter du dernier acte de harcèlement allégué.", article: "Cass. soc., 9 avr. 2026, n° 24-14.539 · Newsletter juin 2026",
-    quote: {"text": "Tout ce que je sais, c'est que je ne sais rien.", "author": "Socrate", "source": "Formule traditionnelle, d'après Platon, Apologie de Socrate, 21d", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Albert Camus", "Socrate"], "bonusAnswer": 2} },
-  { theme: "Obligation de formation", question: "Une salariée n'a suivi qu'une seule formation en 28 ans. Ce manquement de l'employeur suffit-il à lui ouvrir droit à des dommages-intérêts ?", options: ["Oui, le préjudice est nécessairement constitué", "Oui, et il justifie automatiquement la résiliation judiciaire", "Non, la salariée doit prouver une dégradation concrète de son employabilité ou de son adaptation au poste"], answer: 2,
-    explanation: "Le manquement à l'obligation d'adaptation et de formation est établi, mais il ne constitue pas à lui seul un préjudice nécessairement indemnisable. La salariée ne démontrait aucune dégradation concrète de son employabilité.", article: "Cass. soc. 17 juin 2025, n° 25-10.517 · Newsletter juin 2026",
-    quote: {"text": "Quand on pense qu'il suffirait que les gens ne les achètent plus pour que ça ne se vende pas !", "author": "Coluche", "source": "Attribuée à Coluche, à propos de la publicité", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Albert Camus", "Coluche", "Spinoza"], "bonusAnswer": 1} },
-  { theme: "Enquête", question: "L'employeur doit-il obligatoirement entendre le salarié mis en cause dans une enquête interne pour harcèlement moral et lui communiquer les éléments recueillis avant l'engagement d'une procédure disciplinaire ?", options: ["Oui", "Non", "Je ne sais pas"], answer: 1,
-    explanation: "Au stade de l'enquête interne, le respect des droits de la défense n'oblige pas l'employeur à entendre le salarié mis en cause. Il n'a pas non plus à lui communiquer les pièces recueillies ni à le confronter aux salariés dont les témoignages le mettent en cause. Cette règle pourrait évoluer : l'article III de la proposition de loi intégrale visant à lutter contre les violences sexuelles et sexistes prévoit de rendre obligatoire l'audition de la personne mise en cause pour les enquêtes liées au harcèlement sexuel.", article: "Cass. soc., 21 oct. 2026, n° 24-13.852 F-D",
-    quote: {"text": "Le jour n'est pas plus pur que le fond de mon cœur.", "author": "Jean Racine", "source": "Phèdre (1677), acte IV, scène 2", "hint": "Un alexandrin de tragédie classique, prononcé par Hippolyte devant son père Thésée.", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Jean Racine", "Albert Camus", "Socrate"], "bonusAnswer": 0} },
-  { theme: "Vie privée", question: "L'employeur transmet à un syndicat la lettre d'une salariée sans masquer son adresse personnelle. Qu'en juge la Cour de cassation ?", options: ["C'est une atteinte à la vie privée de la salariée", "Aucune faute : le syndicat est tenu à la discrétion", "Une faute seulement si l'adresse est affichée publiquement"], answer: 0,
-    explanation: "Le droit au respect de la vie privée englobe la protection du domicile. Divulguer l'adresse personnelle de la salariée sans son accord porte atteinte à sa vie privée.", article: "Cass. soc., 11 févr. 2026, n° 24-18.087 · Newsletter juin 2026",
-    quote: {"text": "Au milieu de l'hiver, j'apprenais enfin qu'il y avait en moi un été invincible.", "author": "Albert Camus", "source": "« Retour à Tipasa », dans L'Été (1954)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Albert Camus", "Jean Racine", "Spinoza"], "bonusAnswer": 0} },
-  { theme: "Contacter un salarié en arrêt", question: "Un employeur appelle sur son téléphone personnel un salarié en arrêt maladie jusqu'à trois fois par jour et lui envoie un SMS à 22 h 37 pour lui demander de rappeler. Est-ce un manquement de l’employeur à son obligation d’exécution loyale et de bonne foi du contrat de travail ?", options: ["Oui, tout contact pendant un arrêt maladie est interdit", "Non : prendre de ses nouvelles et régler l'administratif reste possible", "Oui, en raison du SMS envoyé après 22 h"], answer: 1,
-    explanation: "Tenter de joindre un salarié absent, même sur son téléphone personnel, est compatible avec la nécessité de prendre de ses nouvelles et de régler des questions administratives. Le salarié n'était pas tenu de lire ni de répondre aussitôt au SMS tardif.", article: "CA Metz, 9 sept. 2026, n° 24/00416 · Newsletter octobre 2026",
-    quote: {"text": "La paix n'est pas l'absence de guerre, c'est une vertu qui naît de la force d'âme.", "author": "Spinoza", "source": "Traité politique, chap. V, § 4 (1677)", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Aristote", "Spinoza", "Coluche"], "bonusAnswer": 1} },
-  { theme: "Dénigrement sur messagerie", question: "Une juriste dénigre et insulte sa hiérarchie et d’autres collègues sur la messagerie Discord mise à disposition par l'employeur, depuis son compte personnel. Ces messages entre collègues de travail peuvent-ils fonder une faute grave ?", options: ["Oui, ils ne relèvent pas de sa vie privée", "Non, ce sont des échanges privés puisque le compte est personnel", "Non, seuls des propos tenus publiquement peuvent être sanctionnés"], answer: 0,
-    explanation: "Des propos dénigrants, injurieux ou haineux échangés sur une messagerie fournie par l'employeur, ou tenus dans une salle de pause mal isolée, peuvent fonder une faute grave. Tout dépend des circonstances et du contenu : ici, ils ne relevaient pas de la vie privée.", article: "Cass. soc., 23 sept. 2026, n° 25-14.347 et 25-14.348 · Newsletter octobre 2026",
-    quote: {"text": "L'ami est un autre soi-même.", "author": "Aristote", "source": "Éthique à Nicomaque, livre IX, chap. 4", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["Socrate", "Jean Racine", "Aristote"], "bonusAnswer": 2} },
-  { theme: "Vie personnelle et trouble objectif caractérisé dans le fonctionnement de l’entreprise", question: "Un directeur d'agence mène deux relations cachées avec deux salariées de son agence, qui se retrouvent en arrêt de travail. Peut-il être licencié ?", options: ["Non, cela relève strictement de sa vie privée", "Oui, pour faute grave automatique", "Oui, si son comportement relevant de sa vie personnelle crée un trouble objectif caractérisé dans l'entreprise"], answer: 2,
-    explanation: "Un fait de la vie personnelle peut justifier un licenciement non disciplinaire s'il crée un trouble objectif caractérisé. Ici, les fonctions de direction du salarié, les arrêts des deux salariées et l'atteinte à son autorité caractérisent ce trouble : le licenciement repose sur une cause réelle et sérieuse.", article: "Cass. soc., 21 oct. 2026, n° 24-22.661 · Newsletter octobre 2026",
-    quote: {"text": "Quand tu prends confiance en la confiance, tu deviens confiant.", "author": "JCVD", "source": "Attribuée à Jean-Claude Van Damme", "bonusQuestion": "Qui a dit (ou écrit) cette phrase ?", "bonusOptions": ["JCVD", "Spinoza", "Albert Camus"], "bonusAnswer": 0} },
-];
+const DEFAULT_DAYS = []; // contenu servi par le serveur
 
 /* ============================================================
    2. STOCKAGE LOCAL (protégé : le site fonctionne même sans)
@@ -647,42 +574,6 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxChikmNmPJDx4ClpOIKpdr
 const K_SESSION = "avent-ds-session-v1";
 const K_LOCALDB = "avent-ds-localdb-v1";
 const PARTS = ["law", "art"];
-function localApi() {
-  const db = () => store.get(K_LOCALDB, { players: {} });
-  const key = (p) => p.toLowerCase();
-  const tallyOf = (progress) => tally(progress);
-  return {
-    local: true,
-    async call(b) {
-      const d = db(); const settings = { testMode: true, maxPlayers: 30, final: false, players: Object.keys(d.players).length };
-      if (b.action === "board") {
-        const rows = Object.values(d.players).map((pl) => ({ pseudo: pl.pseudo, ...tallyOf(pl.progress) }))
-          .sort((x, y) => y.score - x.score || y.law - x.law || y.art - x.art || x.pseudo.localeCompare(y.pseudo));
-        rows.forEach((r, i) => { const p = rows[i - 1]; r.rank = p && p.score === r.score && p.law === r.law && p.art === r.art ? p.rank : i + 1; });
-        const me = rows.find((r) => r.pseudo.toLowerCase() === String(b.pseudo || "").toLowerCase()) || null;
-        return { ok: true, podium: rows.filter((r) => r.rank <= 3 && r.score > 0), me, total: rows.length, settings };
-      }
-      const pl = d.players[key(b.pseudo || "")];
-      if (b.action === "register") {
-        if (pl) throw new Error("Ce pseudo est déjà pris. Choisissez-en un autre ou reconnectez-vous.");
-        d.players[key(b.pseudo)] = { pseudo: b.pseudo, pin: b.pin, progress: {} }; store.set(K_LOCALDB, d);
-        return { ok: true, pseudo: b.pseudo, progress: {}, settings };
-      }
-      if (!pl || pl.pin !== b.pin) throw new Error("Pseudo ou code incorrect.");
-      if (b.action === "login") return { ok: true, pseudo: pl.pseudo, progress: pl.progress, settings };
-      if (b.action === "answer") {
-        const rec = pl.progress[b.day] || {};
-        if (!rec[b.part]) {
-          const cfg = DEFAULT_DAYS[b.day - 1];
-          const correct = b.part === "law" ? b.choice === cfg.answer : b.choice === cfg.quote.bonusAnswer;
-          rec[b.part] = { choice: b.choice, correct }; pl.progress[b.day] = rec; store.set(K_LOCALDB, d);
-        }
-        return { ok: true, progress: pl.progress, settings };
-      }
-      throw new Error("Action inconnue.");
-    },
-  };
-}
 const api = API_URL ? {
   local: false,
   async call(body) {
@@ -693,7 +584,185 @@ const api = API_URL ? {
     if (!j.ok) throw new Error(j.error || "Erreur inconnue.");
     return j;
   },
-} : localApi();
+} : { local: true, async call() { throw new Error("Le calendrier n'est pas encore relié au serveur. Prévenez l'organisateur."); } };
+
+/* ============================================================
+   9 bis. FENÊTRE DU JOUR AVEC CHRONO (contenu fourni par le serveur)
+   ============================================================ */
+function Countdown({ total, remaining }) {
+  const pct = total > 0 ? Math.max(0, Math.min(100, (remaining / total) * 100)) : 100;
+  const urgent = remaining <= 10;
+  return (
+    <div className="mt-4" role="timer" aria-live="off">
+      <div className="flex items-baseline justify-between text-sm font-semibold" style={{ color: urgent ? "var(--bordeaux)" : "var(--muted)" }}>
+        <span>⏱️ Temps restant</span><span className="tnum font-display text-2xl">{Math.ceil(remaining)} s</span>
+      </div>
+      <div style={{ height: 8, borderRadius: 99, background: "var(--vellum)", overflow: "hidden", marginTop: 4 }}>
+        <div style={{ width: pct + "%", height: "100%", borderRadius: 99, background: urgent ? "var(--bordeaux)" : "linear-gradient(90deg,#b8952a,var(--gold))", transition: "width .25s linear" }} />
+      </div>
+    </div>
+  );
+}
+function ChronoPart({ day, part, rec, full, settings, onStart, onAnswer }) {
+  const [phase, setPhase] = useState(rec ? "done" : "intro");
+  const [q, setQ] = useState(null);
+  const [limit, setLimit] = useState(null);
+  const [deadline, setDeadline] = useState(null);
+  const [now, setNow] = useState(Date.now());
+  const [sel, setSel] = useState(null);
+  const [err, setErr] = useState(null);
+  const [hint, setHint] = useState(false);
+  const sent = useRef(false);
+  useEffect(() => { if (rec) setPhase("done"); }, [rec]);
+  useEffect(() => {
+    if (phase !== "question" || deadline == null) return;
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [phase, deadline]);
+  const remaining = deadline == null ? null : Math.max(0, (deadline - now) / 1000);
+  const submit = async (choice, left) => {
+    if (sent.current) return; sent.current = true; setPhase("sending");
+    const t0 = Date.now();
+    const ok = await onAnswer(day, part, left ? null : choice, !!left);
+    if (!ok) { sent.current = false; setPhase(remaining === 0 ? "question" : "question"); return; }
+    const wait = 900 - (Date.now() - t0); if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  };
+  useEffect(() => { if (phase === "question" && remaining === 0 && !sent.current) submit(sel); }, [remaining, phase]);
+  // Quitter la page (autre onglet, autre application, autre fenêtre) pendant la question la valide à 0 point.
+  useEffect(() => {
+    if (phase !== "question") return;
+    const leave = () => { if (!sent.current) submit(null, true); };
+    const onVis = () => { if (document.visibilityState === "hidden") leave(); };
+    document.addEventListener("visibilitychange", onVis); window.addEventListener("blur", leave);
+    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("blur", leave); };
+  }, [phase]);
+  const start = async () => {
+    setPhase("loading"); setErr(null);
+    try {
+      const r = await onStart(day, part);
+      if (r.already) return; // déjà répondu : la fenêtre se met à jour
+      setQ(r.question); setLimit(r.limit || null);
+      setDeadline(r.remaining == null ? null : Date.now() + r.remaining * 1000); setNow(Date.now());
+      setPhase("question");
+    } catch (e) { setErr(e.message); setPhase("intro"); }
+  };
+  const secs = part === "law" ? settings.lawSeconds : settings.artSeconds;
+
+  if (phase === "intro" || phase === "loading") return (
+    <div className="grid gap-4 justify-items-start">
+      <p className="text-lg leading-relaxed">
+        {part === "law" ? "Une question de droit social, trois propositions, une seule bonne réponse (100 points)." : "Une citation mystère : retrouvez son auteur parmi trois propositions (50 points)."}
+      </p>
+      {secs > 0 ? (
+        <div className="rounded-xl p-4 text-sm" style={{ background: "#fff7e0", border: "1px solid #e8d6a0" }}>
+          <strong>⏱️ Vous aurez {secs} secondes</strong> pour répondre, à partir de l'affichage de la question. Le chrono continue même si vous fermez la fenêtre : affichez la question quand vous êtes prêt(e).
+        </div>
+      ) : null}
+      <div className="rounded-xl p-4 text-sm" style={{ background: "var(--ko-bg)", border: "1px solid #dfa9a9" }}>
+        <strong>⚠️ Restez sur cette page</strong> tant que la question est affichée. Changer d'onglet, d'application ou de fenêtre, ou cliquer en dehors de la page, valide automatiquement la question avec <strong>0 point</strong>.
+      </div>
+      {err && <p className="text-sm font-semibold" style={{ color: "var(--bordeaux)" }}>{err}</p>}
+      <button className={"btn-gold" + (phase === "loading" ? " is-sending" : "")} disabled={phase === "loading"} onClick={start}>
+        {phase === "loading" ? <><span className="spin" aria-hidden="true" />Chargement…</> : "Afficher la question et lancer le chrono"}
+      </button>
+    </div>
+  );
+
+  if (phase === "question" || phase === "sending") {
+    const opts = part === "law" ? q.options : q.bonusOptions;
+    const sending = phase === "sending";
+    return (
+      <div style={{ userSelect: "none", WebkitUserSelect: "none" }} onCopy={(e) => e.preventDefault()} onContextMenu={(e) => e.preventDefault()}>
+        {part === "law" ? <p className="text-lg sm:text-xl font-semibold leading-snug">{q.question}</p> : (<>
+          <figure className="quote-card"><blockquote className="quote-text">{q.text}</blockquote><figcaption className="quote-sign">Auteur à identifier</figcaption></figure>
+          <p className="text-lg sm:text-xl font-semibold leading-snug mt-6">{q.bonusQuestion}</p>
+          {q.hint && !sending && <div className="mt-2">{hint ? <p className="text-sm italic rounded-lg p-3" style={{ background: "#fbf7ea", border: "1px solid #e4d6a6" }}>Indice : {q.hint}</p>
+            : <button className="text-sm font-semibold underline underline-offset-4" style={{ color: "var(--gold-ink)" }} onClick={() => setHint(true)}>Afficher l'indice (sans pénalité)</button>}</div>}
+        </>)}
+        {remaining != null && <Countdown total={limit} remaining={remaining} />}
+        <div className="grid gap-2.5 mt-4">
+          {opts.map((o, i) => (
+            <button key={i} type="button" className={"opt" + (sending ? (sel === i ? " locked" : " dimmed") : sel === i ? " sel" : "")} disabled={sending} onClick={() => setSel(i)} aria-pressed={sel === i}>
+              <span className="letter">{LETTERS[i]}</span><span className="pt-0.5 min-w-0">{o}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mt-5 flex justify-end">
+          <button className={"btn-gold" + (sending ? " is-sending" : "")} disabled={sel === null || sending} aria-busy={sending} onClick={() => submit(sel)}>
+            {sending ? <><span className="spin" aria-hidden="true" />{remaining === 0 && sel === null ? "Temps écoulé…" : "Validation en cours…"}</> : "Valider ma réponse"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // phase « done » : réponse enregistrée, contenu complet reçu du serveur
+  if (!full) return <p className="text-sm" style={{ color: "var(--muted)" }}>Chargement de la correction…</p>;
+  const opts = part === "law" ? full.options : full.bonusOptions, good = part === "law" ? full.answer : full.bonusAnswer;
+  const timeout = rec.choice === -1, left = rec.choice === -2;
+  const lost = (g) => left ? `Page quittée pendant la question : 0 point. La bonne réponse était ${LETTERS[g]}.` : timeout ? `Temps écoulé. La bonne réponse était ${LETTERS[g]}.` : `Raté. La bonne réponse était ${LETTERS[g]}.`;
+  return (
+    <div className="reveal">
+      {part === "law" ? <p className="text-lg sm:text-xl font-semibold leading-snug">{full.question}</p> : (<>
+        <figure className="quote-card"><blockquote className="quote-text">{full.text}</blockquote><figcaption className="quote-sign">{full.author}</figcaption></figure>
+        <p className="text-lg sm:text-xl font-semibold leading-snug mt-6">{full.bonusQuestion}</p>
+      </>)}
+      <div className="grid gap-2.5 mt-4">
+        {opts.map((o, i) => (
+          <button key={i} type="button" disabled className={"opt" + (i === good ? " good" : i === rec.choice ? " bad" : "")}>
+            <span className="letter">{LETTERS[i]}</span><span className="pt-0.5 min-w-0">{o}</span>
+          </button>
+        ))}
+      </div>
+      {part === "law" ? (
+        <div className={"verdict mt-5 " + (rec.correct ? "good" : "bad")}>
+          <div className="font-display text-xl font-semibold" style={{ color: rec.correct ? "var(--ok)" : "var(--bordeaux)" }}>
+            {rec.correct ? "Bonne réponse : +100 pts" : lost(good)}
+          </div>
+          <p className="mt-2 leading-relaxed">{full.explanation}</p>
+          {full.article && <div className="mt-3"><span className="article">{full.article}</span></div>}
+        </div>
+      ) : (
+        <div className="cartel p-4 sm:p-5 mt-6">
+          <div className="eyebrow" style={{ color: "var(--gold-ink)" }}>{rec.correct ? "Bien vu : +50 pts" : lost(good)}</div>
+          <div className="font-display text-2xl sm:text-3xl font-semibold leading-tight mt-1">{full.author}</div>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 mt-3 text-[0.95rem]"><dt style={{ color: "var(--muted)" }}>Source</dt><dd className="font-semibold">{full.source}</dd></dl>
+          {full.context && <p className="mt-3 leading-relaxed">{full.context}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+function ChronoDayModal({ day, rec, content, settings, onStart, onAnswer, onClose, onLeaderboard, isFinal }) {
+  const [step, setStep] = useState(rec && rec.law ? "art" : "law");
+  const law = rec && rec.law, art = rec && rec.art;
+  const dayPts = (law && law.correct ? 100 : 0) + (art && art.correct ? 50 : 0);
+  const theme = content && content.law ? content.law.theme : null;
+  return (
+    <Modal onClose={onClose} label={`Jour ${day}`}>
+      <SheetHead eyebrow={`Jour ${day} · ${step === "law" ? "Étape 1 sur 2 · Droit social · 100 pts" : "Étape 2 sur 2 · Citation mystère · 50 pts"}`}
+        title={step === "law" ? (theme || "Question de droit social") : "La Citation mystère"} onClose={onClose} />
+      <div className="px-5 sm:px-7 py-6 grid gap-5">
+        {step === "law" && <ChronoPart key="law" day={day} part="law" rec={law} full={content && content.law} settings={settings} onStart={onStart} onAnswer={onAnswer} />}
+        {step === "law" && law && <div className="flex justify-end"><button className="btn-gold" onClick={() => setStep("art")}>Question bonus : la citation mystère →</button></div>}
+        {step === "art" && <ChronoPart key="art" day={day} part="art" rec={art} full={content && content.art} settings={settings} onStart={onStart} onAnswer={onAnswer} />}
+        {step === "art" && art && (<>
+          <div className="rounded-xl p-4 flex flex-wrap items-center gap-4" style={{ background: "var(--navy)", color: "#eef2f8" }}>
+            <div className="min-w-0 flex-1">
+              <div className="eyebrow" style={{ color: "var(--gold)" }}>Total du jour {day}</div>
+              <div className="text-sm mt-1" style={{ color: "#aab4c8" }}>Droit social : {law && law.correct ? "100" : "0"} pts · Bonus citation : {art.correct ? "50" : "0"} pts</div>
+            </div>
+            <div className="font-display text-4xl font-bold tnum" style={{ color: "var(--gold)" }}>{dayPts} <span className="text-xl">pts</span></div>
+          </div>
+          <div className="flex flex-wrap justify-end gap-3">
+            <button className="btn-line" onClick={() => setStep("law")}>Revoir la question de droit</button>
+            {isFinal ? <button className="btn-gold" onClick={onLeaderboard}>Voir le podium →</button> : <button className="btn-gold" onClick={onClose}>Refermer la case</button>}
+          </div>
+        </>)}
+      </div>
+    </Modal>
+  );
+}
 
 /* ============================================================
    10. ÉCRAN D'ACCUEIL : pseudo + code à 4 chiffres
@@ -852,7 +921,10 @@ function App() {
   const [connecting, setConnecting] = useState(!!session0);
   const [authError, setAuthError] = useState(null);
   const [progress, setProgress] = useState({});
-  const [settings, setSettings] = useState({ testMode: false, maxPlayers: 30, final: false, players: 0 });
+  const [settings, setSettings] = useState({ testMode: false, maxPlayers: 30, final: false, players: 0, lawSeconds: 60, artSeconds: 30 });
+  const [contents, setContents] = useState({});
+  const [news, setNews] = useState(() => !store.get("avent-ds-news-chrono", false));
+  const closeNews = () => { setNews(false); store.set("avent-ds-news-chrono", true); };
   const [demo, setDemo] = useState(false);
   const [openDay, setOpenDay] = useState(null);
   const [opening, setOpening] = useState(null);
@@ -866,11 +938,10 @@ function App() {
   const finalShown = useRef(!!store.get("avent-ds-final-shown", false));
   const toastT = useRef(null);
   const flash = (t) => { setToast(t); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(null), 3200); };
-  const days = DEFAULT_DAYS;
 
   const applyAuth = (res, pin) => {
     const s = { pseudo: res.pseudo, pin }; setSession(s); store.set(K_SESSION, s);
-    setProgress(res.progress || {}); if (res.settings) setSettings(res.settings); setAuthError(null);
+    setProgress(res.progress || {}); setContents(res.contents || {}); if (res.settings) setSettings((s) => ({ ...s, ...res.settings })); setAuthError(null);
   };
   useEffect(() => {
     if (!session0) return;
@@ -910,10 +981,16 @@ function App() {
     if (progress[d] && progress[d].art) { setOpenDay(d); return; }
     setOpening(d); setTimeout(() => { setOpenDay(d); setOpening(null); }, 650);
   };
-  const onAnswer = async (d, part, choice) => {
+  const onStart = async (d, part) => {
+    const res = await api.call({ action: "start", pseudo: session.pseudo, pin: session.pin, day: d, part });
+    if (res.settings) setSettings((s) => ({ ...s, ...res.settings }));
+    if (res.already) { setProgress(res.progress || {}); setContents(res.contents || {}); }
+    return res;
+  };
+  const onAnswer = async (d, part, choice, left) => {
     try {
-      const res = await api.call({ action: "answer", pseudo: session.pseudo, pin: session.pin, day: d, part, choice });
-      setProgress(res.progress || {}); if (res.settings) setSettings(res.settings);
+      const res = await api.call({ action: "answer", pseudo: session.pseudo, pin: session.pin, day: d, part, choice, left: !!left });
+      setProgress(res.progress || {}); setContents(res.contents || {}); if (res.settings) setSettings((s) => ({ ...s, ...res.settings }));
       if (part === "art") setBurst((b) => ({ n: b.n + 1, big: d === 24 }));
       return true;
     } catch (e) { flash(e.message + (settings.final ? "" : " Votre réponse n'a pas été enregistrée : validez-la à nouveau.")); return false; }
@@ -933,7 +1010,7 @@ function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Sparkles level={ambiance} on={sparkOn} burst={burst} dim={!!(openDay || showLb)} />
+      <Sparkles level={ambiance} on={sparkOn} burst={burst} dim={!!(openDay || showLb || (news && !settings.final))} />
       <header className="robe">
         <div className="gutter max-w-6xl mx-auto py-3 flex flex-wrap items-center gap-2">
           <span className="text-sm muted">Joueur :</span>
@@ -965,6 +1042,12 @@ function App() {
 
       <main className="flex-1 w-full">
         <div className="gutter max-w-6xl mx-auto py-7 grid gap-5">
+          {!settings.final && (
+            <div className="rounded-xl p-4 border text-sm grid gap-1" style={{ background: "#fff7e0", borderColor: "#e8d6a0" }}>
+              <strong className="font-display text-lg">🎄 Nouveauté : le chrono est lancé !</strong>
+              <span>Vous disposez de <strong>{settings.lawSeconds || 60} secondes</strong> pour la question de droit social et de <strong>{settings.artSeconds || 30} secondes</strong> pour la citation mystère, à partir de l'affichage de la question. <strong>Restez sur la page</strong> pendant la question : changer d'onglet ou d'application la valide à 0 point. Vos réponses et vos points déjà acquis sont conservés.</span>
+            </div>
+          )}
           {settings.final && (
             <div className="rounded-xl p-4 flex flex-wrap items-center gap-3" style={{ background: "var(--navy)", color: "#f3ead0", boxShadow: "inset 0 0 0 1px rgba(212,175,55,.55)" }}>
               <span className="font-display text-xl font-semibold flex-1 min-w-0">🏆 Le calendrier est terminé : le gagnant est connu !</span>
@@ -1000,7 +1083,8 @@ function App() {
           <div className="clip-x py-1">
             <div className="grid-doors">
               {DOOR_ORDER.map((d) => {
-                const cfg = days[d - 1];
+                const a = contents[d] && contents[d].art;
+                const cfg = { quote: { text: a ? a.text : "", author: a ? a.author : "" } };
                 return <Door key={d} day={d} cfg={cfg} unlocked={isUnlocked(d, demo)} today={today === d} rec={progress[d]} opening={opening === d} onOpen={onOpen} />;
               })}
             </div>
@@ -1018,7 +1102,7 @@ function App() {
         {api.local && " Mode local : la page n'est pas reliée au classement en ligne."}
       </footer>
 
-      {openDay && <DayModal key={openDay} day={openDay} cfg={days[openDay - 1]} rec={progress[openDay]} onAnswer={onAnswer} onClose={closeDay}
+      {openDay && <ChronoDayModal key={openDay} day={openDay} rec={progress[openDay]} content={contents[openDay]} settings={settings} onStart={onStart} onAnswer={onAnswer} onClose={closeDay}
         isFinal={openDay === 24 || mine.days === 24} onLeaderboard={() => { setOpenDay(null); setShowLb(true); }} />}
       {showLb && <Board session={session} mine={mine} onClose={() => setShowLb(false)} onCopy={copy} onCelebrate={() => setBurst((b) => ({ n: b.n + 1, big: true }))} />}
       {fallback && (
@@ -1027,6 +1111,22 @@ function App() {
           <div className="px-5 py-5 grid gap-2">
             <p className="text-sm" style={{ color: "var(--muted)" }}>Votre navigateur bloque la copie automatique. Le texte est sélectionné : utilisez Ctrl+C (ou ⌘+C).</p>
             <textarea readOnly autoFocus onFocus={(e) => e.target.select()} className="font-mono text-xs w-full rounded-lg border p-2" style={{ borderColor: "var(--line)", height: "8rem" }} value={fallback} />
+          </div>
+        </Modal>
+      )}
+      {news && !settings.final && !openDay && (
+        <Modal onClose={closeNews} label="Nouveauté">
+          <SheetHead eyebrow="Nouveauté" title="Le chrono est lancé !" onClose={closeNews} />
+          <div className="px-5 sm:px-7 py-6 grid gap-3 text-base leading-relaxed">
+            <p>À partir d'aujourd'hui, un chrono s'affiche pour chaque question :</p>
+            <ul className="grid gap-1 pl-5" style={{ listStyle: "disc" }}>
+              <li><strong>{settings.lawSeconds || 60} secondes</strong> pour la question de droit social ;</li>
+              <li><strong>{settings.artSeconds || 30} secondes</strong> pour la citation mystère.</li>
+            </ul>
+            <p>Le chrono démarre quand vous affichez la question : prenez le temps de lire l'introduction, puis lancez-vous quand vous êtes prêt(e).</p>
+            <p className="rounded-lg p-3" style={{ background: "var(--ko-bg)", border: "1px solid #dfa9a9" }}>⚠️ <strong>Restez sur la page</strong> pendant la question : changer d'onglet ou d'application la valide automatiquement à 0 point.</p>
+            <p>Vos réponses et vos points déjà acquis sont conservés. Bon jeu !</p>
+            <button className="btn-gold justify-self-end" onClick={closeNews}>C'est compris</button>
           </div>
         </Modal>
       )}
