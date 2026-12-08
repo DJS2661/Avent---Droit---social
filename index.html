@@ -653,14 +653,7 @@ function ChronoPart({ day, part, rec, full, settings, onStart, onAnswer }) {
       <p className="text-lg leading-relaxed">
         {part === "law" ? "Une question de droit social, trois propositions, une seule bonne réponse (100 points)." : "Une citation mystère : retrouvez son auteur parmi trois propositions (50 points)."}
       </p>
-      {secs > 0 ? (
-        <div className="rounded-xl p-4 text-sm" style={{ background: "#fff7e0", border: "1px solid #e8d6a0" }}>
-          <strong>⏱️ Vous aurez {secs} secondes</strong> pour répondre, à partir de l'affichage de la question. Le chrono continue même si vous fermez la fenêtre : affichez la question quand vous êtes prêt(e).
-        </div>
-      ) : null}
-      <div className="rounded-xl p-4 text-sm" style={{ background: "var(--ko-bg)", border: "1px solid #dfa9a9" }}>
-        <strong>⚠️ Restez sur cette page</strong> tant que la question est affichée. Changer d'onglet, d'application ou de fenêtre, ou cliquer en dehors de la page, valide automatiquement la question avec <strong>0 point</strong>.
-      </div>
+      <p className="text-sm font-semibold" style={{ color: "var(--muted)" }}>{secs > 0 ? `⏱️ ${secs} secondes à partir de l'affichage · ` : ""}⚠️ Restez sur la page pendant la question.</p>
       {err && <p className="text-sm font-semibold" style={{ color: "var(--bordeaux)" }}>{err}</p>}
       <button className={"btn-gold" + (phase === "loading" ? " is-sending" : "")} disabled={phase === "loading"} onClick={start}>
         {phase === "loading" ? <><span className="spin" aria-hidden="true" />Chargement…</> : "Afficher la question et lancer le chrono"}
@@ -923,8 +916,9 @@ function App() {
   const [progress, setProgress] = useState({});
   const [settings, setSettings] = useState({ testMode: false, maxPlayers: 30, final: false, players: 0, lawSeconds: 60, artSeconds: 30 });
   const [contents, setContents] = useState({});
-  const [news, setNews] = useState(() => !store.get("avent-ds-news-chrono", false));
-  const closeNews = () => { setNews(false); store.set("avent-ds-news-chrono", true); };
+  const [news, setNews] = useState(false);
+  const [pendingDay, setPendingDay] = useState(null);
+  const closeNews = () => { setNews(false); store.set("avent-ds-news-chrono", true); if (pendingDay) { const d = pendingDay; setPendingDay(null); setOpenDay(d); } };
   const [demo, setDemo] = useState(false);
   const [openDay, setOpenDay] = useState(null);
   const [opening, setOpening] = useState(null);
@@ -979,7 +973,8 @@ function App() {
   const onOpen = (d, ok) => {
     if (!ok) { flash(`La case ${d} s'ouvrira le ${d} décembre.`); return; }
     if (progress[d] && progress[d].art) { setOpenDay(d); return; }
-    setOpening(d); setTimeout(() => { setOpenDay(d); setOpening(null); }, 650);
+    const first = !store.get("avent-ds-news-chrono", false);
+    setOpening(d); setTimeout(() => { setOpening(null); if (first) { setPendingDay(d); setNews(true); } else setOpenDay(d); }, 650);
   };
   const onStart = async (d, part) => {
     const res = await api.call({ action: "start", pseudo: session.pseudo, pin: session.pin, day: d, part });
@@ -1010,7 +1005,7 @@ function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Sparkles level={ambiance} on={sparkOn} burst={burst} dim={!!(openDay || showLb || (news && !settings.final))} />
+      <Sparkles level={ambiance} on={sparkOn} burst={burst} dim={!!(openDay || showLb || news)} />
       <header className="robe">
         <div className="gutter max-w-6xl mx-auto py-3 flex flex-wrap items-center gap-2">
           <span className="text-sm muted">Joueur :</span>
@@ -1042,12 +1037,6 @@ function App() {
 
       <main className="flex-1 w-full">
         <div className="gutter max-w-6xl mx-auto py-7 grid gap-5">
-          {!settings.final && (
-            <div className="rounded-xl p-4 border text-sm grid gap-1" style={{ background: "#fff7e0", borderColor: "#e8d6a0" }}>
-              <strong className="font-display text-lg">🎄 Nouveauté : le chrono est lancé !</strong>
-              <span>Vous disposez de <strong>{settings.lawSeconds || 60} secondes</strong> pour la question de droit social et de <strong>{settings.artSeconds || 30} secondes</strong> pour la citation mystère, à partir de l'affichage de la question. <strong>Restez sur la page</strong> pendant la question : changer d'onglet ou d'application la valide à 0 point. Vos réponses et vos points déjà acquis sont conservés.</span>
-            </div>
-          )}
           {settings.final && (
             <div className="rounded-xl p-4 flex flex-wrap items-center gap-3" style={{ background: "var(--navy)", color: "#f3ead0", boxShadow: "inset 0 0 0 1px rgba(212,175,55,.55)" }}>
               <span className="font-display text-xl font-semibold flex-1 min-w-0">🏆 Le calendrier est terminé : le gagnant est connu !</span>
@@ -1114,11 +1103,11 @@ function App() {
           </div>
         </Modal>
       )}
-      {news && !settings.final && !openDay && (
+      {news && (
         <Modal onClose={closeNews} label="Nouveauté">
-          <SheetHead eyebrow="Nouveauté" title="Le chrono est lancé !" onClose={closeNews} />
+          <SheetHead eyebrow="Avant de commencer" title="Le chrono est lancé !" onClose={closeNews} />
           <div className="px-5 sm:px-7 py-6 grid gap-3 text-base leading-relaxed">
-            <p>À partir d'aujourd'hui, un chrono s'affiche pour chaque question :</p>
+            <p>Un chrono s'affiche pour chaque question :</p>
             <ul className="grid gap-1 pl-5" style={{ listStyle: "disc" }}>
               <li><strong>{settings.lawSeconds || 60} secondes</strong> pour la question de droit social ;</li>
               <li><strong>{settings.artSeconds || 30} secondes</strong> pour la citation mystère.</li>
@@ -1126,7 +1115,7 @@ function App() {
             <p>Le chrono démarre quand vous affichez la question : prenez le temps de lire l'introduction, puis lancez-vous quand vous êtes prêt(e).</p>
             <p className="rounded-lg p-3" style={{ background: "var(--ko-bg)", border: "1px solid #dfa9a9" }}>⚠️ <strong>Restez sur la page</strong> pendant la question : changer d'onglet ou d'application la valide automatiquement à 0 point.</p>
             <p>Vos réponses et vos points déjà acquis sont conservés. Bon jeu !</p>
-            <button className="btn-gold justify-self-end" onClick={closeNews}>C'est compris</button>
+            <button className="btn-gold justify-self-end" onClick={closeNews}>C'est compris, ouvrir la case</button>
           </div>
         </Modal>
       )}
